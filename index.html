@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Soma Earth · The Vitality Archive</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,380;0,8..60,400;0,8..60,500;1,8..60,400&family=IBM+Plex+Serif:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet (free, no token) — the Mapbox-style basic country map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin="anonymous"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+          crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #ddd6c2; }
+    body {
+      font-family: "IBM Plex Sans", system-ui, sans-serif;
+      color: #1c1813;
+    }
+    #app, .dc-canvas-bg, .dc-stage { background: #ddd6c2 !important; }
+
+    /* Variable type families — tweak swaps these */
+    .serif-source     { --serif: "Source Serif 4", Georgia, serif; }
+    .serif-plex       { --serif: "IBM Plex Serif", Georgia, serif; }
+    .serif-newsreader { --serif: "Newsreader", Georgia, serif; }
+  </style>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="realmap.jsx"></script>
+  <script type="text/babel" src="system.jsx"></script>
+  <script type="text/babel" src="home.jsx"></script>
+  <script type="text/babel" src="atlas.jsx"></script>
+  <script type="text/babel" src="systems.jsx"></script>
+  <script type="text/babel" src="practice.jsx"></script>
+  <script type="text/babel" src="posters.jsx"></script>
+
+  <script type="text/babel" data-presets="env,react">
+    const W = 1280, H = 800;
+
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "palette": "parchment",
+      "serif": "plex",
+      "mapStyle": "voyager",
+      "showMarkerLabels": true,
+      "showTrajectories": true
+    }/*EDITMODE-END*/;
+
+    const PALETTE_CLASS = {
+      parchment: "",
+      charcoal:  "palette-charcoal",
+      bronze:    "palette-bronze",
+    };
+    const SERIF_CLASS = {
+      source:     "serif-source",
+      plex:       "serif-plex",
+      newsreader: "serif-newsreader",
+    };
+
+    function App() {
+      const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+      // Apply palette + serif class on body so it propagates to every artboard
+      React.useEffect(() => {
+        const pal = PALETTE_CLASS[t.palette] ?? "";
+        const ser = SERIF_CLASS[t.serif]   ?? "serif-source";
+        document.body.className = `${pal} ${ser}`.trim();
+      }, [t.palette, t.serif]);
+
+      return (
+        <React.Fragment>
+          <DesignCanvas
+            title="SOMA EARTH"
+            subtitle="The Vitality Archive · Field Edition 04 · 2026"
+          >
+            <DCSection id="product" title="Product" subtitle="Four surfaces of the archive">
+              <DCArtboard id="home"     label="01 · Home — Ritual entry"        width={W} height={H}><HomeScreen /></DCArtboard>
+              <DCArtboard id="atlas"    label="02 · Atlas — Birth regions, mapped" width={W} height={H}>
+                <AtlasScreen mapStyle={t.mapStyle} showLabels={t.showMarkerLabels} showTrajectories={t.showTrajectories} />
+              </DCArtboard>
+              <DCArtboard id="systems"  label="03 · Systems — Archive catalogue" width={W} height={H}><SystemsScreen /></DCArtboard>
+              <DCArtboard id="practice" label="04 · Practice — Tai Chi, BRE-01"  width={W} height={H}><PracticeScreen /></DCArtboard>
+            </DCSection>
+
+            <DCSection id="posters" title="Posters" subtitle="Three plates from the museum series">
+              <DCArtboard id="poster-world"   label="Plate I · World Wellness Systems"   width={960}  height={1280}>
+                <PosterWorld mapStyle={t.mapStyle} showLabels={t.showMarkerLabels} showTrajectories={t.showTrajectories} />
+              </DCArtboard>
+              <DCArtboard id="poster-glyphs"  label="Plate II · Motion Glyph Archive"    width={960}  height={1280}><PosterGlyphs /></DCArtboard>
+              <DCArtboard id="poster-breath"  label="Plate III · Global Breath Cultures" width={960}  height={1280}><PosterBreath /></DCArtboard>
+            </DCSection>
+
+            <DCSection id="atlas-variants" title="Atlas — three readings" subtitle="Real map, constellation, glyph grid">
+              <DCArtboard id="cartographic"  label="A · Real map · Carto"   width={900} height={560}><AtlasVariant kind="cartographic" mapStyle={t.mapStyle} /></DCArtboard>
+              <DCArtboard id="constellation" label="B · Constellation"      width={900} height={560}><AtlasVariant kind="constellation" /></DCArtboard>
+              <DCArtboard id="glyph-grid"    label="C · Glyph grid"         width={900} height={560}><AtlasVariant kind="glyph" /></DCArtboard>
+            </DCSection>
+
+            <DCSection id="system" title="The System" subtitle="Type, color, symbols">
+              <DCArtboard id="type"      label="Typography · 3 voices"        width={1180} height={720}><TypeCard /></DCArtboard>
+              <DCArtboard id="palette-1" label="Palette 01 · Parchment"       width={760}  height={720}><ColorCard name="Parchment" idx={1} paletteClass="" /></DCArtboard>
+              <DCArtboard id="palette-2" label="Palette 02 · Charcoal"        width={760}  height={720}><ColorCard name="Charcoal"  idx={2} paletteClass="palette-charcoal" /></DCArtboard>
+              <DCArtboard id="palette-3" label="Palette 03 · Bronze"          width={760}  height={720}><ColorCard name="Bronze"    idx={3} paletteClass="palette-bronze" /></DCArtboard>
+              <DCArtboard id="symbols"   label="Symbols · motion vocabulary"  width={1180} height={720}><SymbolCard /></DCArtboard>
+            </DCSection>
+
+            <DCPostIt x={40} y={40}>
+              Soma Earth — a future museum of global body culture.{"\n\n"}
+              Five product surfaces, three posters, three palette directions, three atlas readings.{"\n\n"}
+              Toggle Tweaks (toolbar) to recolor the archive, swap basemap, hide labels, or change the editorial serif.
+            </DCPostIt>
+          </DesignCanvas>
+
+          <TweaksPanel title="Soma · Tweaks">
+            <TweakSection label="Palette">
+              <TweakRadio
+                label="Tone"
+                value={t.palette}
+                options={[
+                  { value: "parchment", label: "Parchment" },
+                  { value: "charcoal",  label: "Charcoal"  },
+                  { value: "bronze",    label: "Bronze"    },
+                ]}
+                onChange={(v) => setTweak("palette", v)}
+              />
+            </TweakSection>
+
+            <TweakSection label="Typography">
+              <TweakSelect
+                label="Editorial serif"
+                value={t.serif}
+                options={[
+                  { value: "source",     label: "Source Serif 4 (transitional)" },
+                  { value: "plex",       label: "IBM Plex Serif (slab)" },
+                  { value: "newsreader", label: "Newsreader (modern editorial)" },
+                ]}
+                onChange={(v) => setTweak("serif", v)}
+              />
+            </TweakSection>
+
+            <TweakSection label="Atlas map">
+              <TweakSelect
+                label="Basemap"
+                value={t.mapStyle}
+                options={[
+                  { value: "light",   label: "Light · no labels" },
+                  { value: "labels",  label: "Light · with labels" },
+                  { value: "voyager", label: "Voyager · subtle" },
+                  { value: "dark",    label: "Dark · observatory" },
+                ]}
+                onChange={(v) => setTweak("mapStyle", v)}
+              />
+              <TweakToggle
+                label="Show marker IDs"
+                value={t.showMarkerLabels}
+                onChange={(v) => setTweak("showMarkerLabels", v)}
+              />
+              <TweakToggle
+                label="Show lineage trajectories"
+                value={t.showTrajectories}
+                onChange={(v) => setTweak("showTrajectories", v)}
+              />
+            </TweakSection>
+          </TweaksPanel>
+        </React.Fragment>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("app"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
