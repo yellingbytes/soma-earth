@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Soma Earth — Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,380;0,8..60,400;1,8..60,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: #e4dbc8;
+  font-family: "IBM Plex Mono", monospace; -webkit-font-smoothing: antialiased; }
+
+/* ── fullscreen map ── */
+#map { position: fixed; inset: 0; }
+.leaflet-container { background: #e4dbc8; }
+.leaflet-tile-pane { filter: sepia(0.22) contrast(0.90) brightness(1.06) saturate(0.85); }
+
+/* ── site header ── */
+.atl-header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 36px; height: 52px;
+  background: rgba(228,219,200,0.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(28,24,19,0.12);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+}
+.atl-header .mark {
+  display: flex; gap: 10px; align-items: center;
+  color: rgba(28,24,19,0.5);
+}
+.atl-header nav { display: flex; gap: 28px; }
+.atl-header nav a {
+  color: rgba(28,24,19,0.45); text-decoration: none;
+  transition: color .2s;
+}
+.atl-header nav a:hover { color: rgba(28,24,19,0.9); }
+.atl-header nav a.active { color: rgba(28,24,19,0.9); }
+
+/* ── bottom hint ── */
+.map-hint {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+  z-index: 900;
+  padding: 9px 20px;
+  background: rgba(232,224,204,0.88); backdrop-filter: blur(10px);
+  border: 1px solid rgba(28,24,19,0.12);
+  font-size: 9.5px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: rgba(140,106,58,0.9); white-space: nowrap;
+}
+
+/* ── category legend ── */
+.map-legend {
+  position: fixed; left: 18px; bottom: 22px; z-index: 900;
+  background: rgba(232,224,204,0.9); backdrop-filter: blur(8px);
+  border: 1px solid rgba(28,24,19,0.1);
+  padding: 12px 15px; display: flex; flex-direction: column; gap: 7px;
+  font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: rgba(28,24,19,0.55);
+}
+.leg-row { display: flex; align-items: center; gap: 9px; }
+.leg-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── marker pin ── */
+.atl-pin { cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.atl-pin svg { overflow: visible; transition: transform .2s ease; }
+.atl-pin:hover svg { transform: scale(1.5); }
+
+/* ── tooltip ── */
+.leaflet-tooltip.atl-tt {
+  background: transparent; border: none; box-shadow: none; padding: 0;
+}
+.leaflet-tooltip.atl-tt::before { display: none; }
+.atl-tip {
+  min-width: 160px;
+  background: rgba(22,18,12,0.96);
+  padding: 12px 16px;
+}
+.atl-tip-cat {
+  font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
+  margin-bottom: 5px; display: flex; align-items: center; gap: 6px;
+}
+.atl-tip-glyph { font-size: 14px; }
+.atl-tip-name {
+  font-family: "Source Serif 4", serif; font-size: 18px; font-weight: 380;
+  letter-spacing: -0.01em; color: #f0e8d4; display: block; margin-bottom: 4px;
+}
+.atl-tip-region { font-size: 9.5px; letter-spacing: 0.14em; color: #7a6e58; }
+
+/* ── practice card popup ── */
+.leaflet-popup-content-wrapper.atl-popup {
+  background: #ebe3d0; border-radius: 0;
+  box-shadow: 0 12px 48px rgba(0,0,0,0.28), 0 0 0 1px rgba(28,24,19,0.15);
+  padding: 0; border: none;
+}
+.leaflet-popup-tip-container { display: none; }
+.leaflet-popup-close-button { display: none; }
+.atl-card { width: 300px; }
+.atl-card-top {
+  height: 4px;
+}
+.atl-card-body { padding: 20px 22px 18px; }
+.atl-card-id {
+  font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.atl-card-name {
+  font-family: "Source Serif 4", serif; font-size: 24px; font-weight: 380;
+  letter-spacing: -0.014em; line-height: 1.1; color: #1c1813;
+  margin-bottom: 4px;
+}
+.atl-card-region {
+  font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: #998d72; margin-bottom: 14px;
+}
+.atl-card-mech {
+  font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: #7a6e5a; padding-top: 11px;
+  border-top: 1px solid rgba(28,24,19,0.1);
+  margin-bottom: 16px;
+}
+.atl-card-btn {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 12px 16px;
+  background: #1c1813; color: #ebe3d0;
+  border: none; cursor: pointer;
+  font-family: "IBM Plex Mono", monospace; font-size: 10px;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  transition: opacity .18s;
+}
+.atl-card-btn:hover { opacity: 0.78; }
+.atl-card-dur {
+  font-size: 9px; letter-spacing: 0.14em; color: #998d72;
+  margin-top: 10px; padding: 0 22px 18px; text-align: right;
+}
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<header class="atl-header">
+  <div class="mark">
+    <svg width="13" height="13" viewBox="0 0 14 14">
+      <circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="0.8"/>
+      <circle cx="7" cy="7" r="2.2" fill="currentColor"/>
+    </svg>
+    Soma Earth
+  </div>
+  <nav>
+    <a href="Landing.html">Home</a>
+    <a href="atlas.html" class="active">Atlas</a>
+    <a href="archive.html">Archive</a>
+  </nav>
+</header>
+
+<div class="map-hint">◌ Click any mark to enter practice</div>
+
+<script>
+(function () {
+
+const EXERCISES = [
+  { id:"BRE-01", name:"Tai Chi",                   region:"China / East Asia",         cls:"Breath · Flow · Balance",         dur:"5–12 min", lat:35,   lon:104,  query:"tai chi beginner tutorial 5 minutes Yang style basic movement",         fam:"BRE" },
+  { id:"BRE-02", name:"Baduanjin",                 region:"China / East Asia",         cls:"Breath · Mobility",               dur:"8–15 min", lat:32,   lon:110,  query:"official baduanjin qigong tutorial beginner 8 movements",               fam:"BRE" },
+  { id:"ANI-01", name:"Wuqinxi",                   region:"China / East Asia",         cls:"Animal Motion · Mobility",        dur:"8–15 min", lat:29,   lon:116,  query:"wuqinxi five animal frolics qigong beginner tutorial",                  fam:"ANI" },
+  { id:"RHY-01", name:"Radio Taiso",               region:"Japan",                     cls:"Rhythm · Synchronization",        dur:"3–5 min",  lat:36,   lon:138,  query:"radio taiso tutorial beginner 3 minutes japanese morning exercise",      fam:"RHY" },
+  { id:"BRE-03", name:"Yoga",                      region:"India / South Asia",        cls:"Breath · Ritual · Balance",       dur:"8–12 min", lat:21,   lon:80,   query:"beginner yoga 10 minute gentle practice breath mobility",               fam:"BRE" },
+  { id:"BRE-04", name:"Pranayama",                 region:"India / South Asia",        cls:"Breath Control · Awareness",      dur:"5–10 min", lat:26,   lon:73,   query:"pranayama beginner breathing exercise 5 minutes safe tutorial",         fam:"BRE" },
+  { id:"MOB-01", name:"Ruesi Dat Ton",             region:"Thailand",                  cls:"Mobility · Healing",              dur:"5–12 min", lat:15,   lon:101,  query:"ruesi dat ton thai hermit exercise beginner tutorial",                  fam:"MOB" },
+  { id:"RIT-01", name:"Sufi Whirling",             region:"Turkey / MENA",             cls:"Ritual · Trance · Rotation",      dur:"5–10 min", lat:39,   lon:33,   query:"sufi whirling beginner introduction safe tutorial",                    fam:"RIT" },
+  { id:"RIT-02", name:"Gnawa Trance Dance",        region:"Morocco / North Africa",    cls:"Rhythm · Trance · Ritual",        dur:"5–12 min", lat:32,   lon:-5,   query:"gnawa dance tutorial beginner morocco rhythm movement",                 fam:"RIT" },
+  { id:"RHY-02", name:"Eskista",                   region:"Ethiopia",                  cls:"Rhythm Isolation · Mobility",     dur:"5–10 min", lat:9,    lon:38,   query:"eskista dance tutorial beginner shoulder movement ethiopian",           fam:"RHY" },
+  { id:"GRO-01", name:"Adumu",                     region:"Kenya / Tanzania",          cls:"Grounding · Endurance · Ritual",  dur:"3–8 min",  lat:-2,   lon:36,   query:"maasai adumu jumping dance explanation tutorial beginner",             fam:"GRO" },
+  { id:"RHY-03", name:"West African Drum Movement",region:"West Africa",               cls:"Rhythm · Collective",             dur:"8–15 min", lat:8,    lon:-1,   query:"west african dance beginner tutorial drum rhythm basic steps",          fam:"RHY" },
+  { id:"COL-01", name:"Gumboot Dance",             region:"South Africa",              cls:"Collective Rhythm",               dur:"5–10 min", lat:-29,  lon:26,   query:"gumboot dance tutorial beginner basic steps south africa",             fam:"COL" },
+  { id:"FLO-01", name:"Capoeira",                  region:"Brazil / South America",    cls:"Combat Flow · Rhythm",            dur:"5–10 min", lat:-13,  lon:-38,  query:"capoeira ginga tutorial beginner basic movement",                      fam:"FLO" },
+  { id:"RIT-03", name:"Candomblé",                 region:"Afro-Brazilian",            cls:"Ritual Embodiment",               dur:"5–12 min", lat:-12,  lon:-43,  query:"candomble dance movement explanation afro brazilian ritual",           fam:"RIT" },
+  { id:"MOB-02", name:"Swedish Gymnastics",        region:"Sweden / Northern Europe",  cls:"Structural Mobility",             dur:"5–12 min", lat:60,   lon:18,   query:"swedish gymnastics beginner routine mobility posture",                 fam:"MOB" },
+  { id:"GRO-02", name:"Nordic Walking",            region:"Finland / Northern Europe", cls:"Grounded Endurance · Recovery",   dur:"5–10 min", lat:62,   lon:25,   query:"INWA nordic walking technique beginner tutorial",                      fam:"GRO" },
+  { id:"STR-01", name:"Turnen",                    region:"Germany / Central Europe",  cls:"Strength · Discipline",           dur:"5–12 min", lat:51,   lon:10,   query:"german turnen basic gymnastics beginner movement tutorial",            fam:"STR" },
+  { id:"MOB-03", name:"Pilates",                   region:"Germany / USA",             cls:"Core Stability · Mobility",       dur:"8–15 min", lat:52.5, lon:13.5, query:"pilates beginner 10 minute core stability tutorial",                   fam:"MOB" },
+  { id:"FLO-02", name:"Contemporary Somatics",     region:"USA / North America",       cls:"Awareness · Recovery",            dur:"8–15 min", lat:40,   lon:-98,  query:"somatic movement beginner 10 minute nervous system release",           fam:"FLO" },
+  { id:"RIT-04", name:"Haka",                      region:"Māori / New Zealand",       cls:"Ritual Power · Collective",       dur:"5–10 min", lat:-41,  lon:174,  query:"haka tutorial beginner maori cultural explanation",                   fam:"RIT" },
+  { id:"GRO-03", name:"Aboriginal Ground Dance",   region:"Indigenous Australia",      cls:"Grounding · Ancestral Ritual",    dur:"5–12 min", lat:-25,  lon:134,  query:"aboriginal dance movement explanation australia cultural tutorial",    fam:"GRO" },
+];
+
+const FAM = {
+  BRE:{ label:"Breath",        glyph:"◌", color:"#3a5f8a" },
+  RHY:{ label:"Rhythm",        glyph:"⌇", color:"#7a6030" },
+  MOB:{ label:"Mobility",      glyph:"◎", color:"#8a7030" },
+  ANI:{ label:"Animal Motion", glyph:"◈", color:"#7a4a72" },
+  RIT:{ label:"Ritual",        glyph:"✺", color:"#8a3535" },
+  FLO:{ label:"Flow",          glyph:"～", color:"#3a7a6a" },
+  GRO:{ label:"Grounding",     glyph:"▲", color:"#6a5a28" },
+  STR:{ label:"Strength",      glyph:"║", color:"#7a4428" },
+  COL:{ label:"Collective",    glyph:"◉", color:"#3a5a6a" },
+};
+
+const YT_API_KEY = '';
+
+async function openPractice(ex, btn) {
+  if (YT_API_KEY) {
+    btn.textContent = 'Loading…';
+    try {
+      const p = new URLSearchParams({ part:'snippet', q:ex.query, type:'video',
+        videoEmbeddable:'true', maxResults:'1', relevanceLanguage:'en', key:YT_API_KEY });
+      const res = await fetch('https://www.googleapis.com/youtube/v3/search?' + p);
+      const data = await res.json();
+      const vid = data.items?.[0]?.id?.videoId;
+      if (vid) { window.open('https://www.youtube.com/watch?v=' + vid + '&autoplay=1', '_blank'); return; }
+    } catch(e) {}
+  }
+  window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(ex.query), '_blank');
+}
+
+/* ── map ── */
+const WORLD = L.latLngBounds([[-85.051, -180], [85.051, 180]]);
+const map = L.map('map', { center:[22,15], zoom:2, zoomControl:false,
+  attributionControl:false, minZoom:2, maxZoom:7, zoomSnap:0.5 });
+
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+  { subdomains:'abcd', maxZoom:19 }).addTo(map);
+
+/* fill the full viewport — compute zoom where world tiles cover the container */
+const fillZoom = map.getBoundsZoom(WORLD, true);
+map.setMinZoom(fillZoom);
+map.setView([22, 15], fillZoom, { animate: false });
+
+L.control.zoom({ position:'bottomright' }).addTo(map);
+
+/* ── markers ── */
+EXERCISES.forEach(ex => {
+  const f = FAM[ex.fam] || FAM.BRE;
+  const c = f.color;
+
+  const icon = L.divIcon({
+    className: '',
+    html: `<div class="atl-pin">
+      <svg viewBox="0 0 36 36" width="36" height="36" overflow="visible">
+        <circle cx="18" cy="18" r="13" fill="rgba(255,255,255,0.18)" stroke="${c}" stroke-width="2" opacity="0.9"/>
+        <circle cx="18" cy="18" r="5" fill="${c}"/>
+      </svg>
+    </div>`,
+    iconSize:[36,36], iconAnchor:[18,18], tooltipAnchor:[0,-20],
+  });
+
+  const marker = L.marker([ex.lat, ex.lon], { icon }).addTo(map);
+
+  marker.bindTooltip(`
+    <div class="atl-tip">
+      <div class="atl-tip-cat" style="color:${c};">
+        <span class="atl-tip-glyph">${f.glyph}</span>
+        <span>${ex.id} · ${f.label}</span>
+      </div>
+      <span class="atl-tip-name">${ex.name}</span>
+      <div class="atl-tip-region">${ex.region}</div>
+    </div>`,
+    { className:'atl-tt', direction:'top', offset:[0,-20] }
+  );
+
+  marker.on('click', () => {
+    const div = document.createElement('div');
+    div.className = 'atl-card';
+    div.innerHTML = `
+      <div class="atl-card-top" style="background:${c};"></div>
+      <div class="atl-card-body">
+        <div class="atl-card-id" style="color:${c};">${f.glyph} &nbsp;${ex.id}</div>
+        <div class="atl-card-name">${ex.name}</div>
+        <div class="atl-card-region">${ex.region}</div>
+        <div class="atl-card-mech">${ex.cls}</div>
+        <button class="atl-card-btn" id="wb">
+          <span>Enter Practice</span><span>→</span>
+        </button>
+      </div>
+      <div class="atl-card-dur">Recommended: ${ex.dur}</div>`;
+
+    L.popup({ className:'atl-popup', closeButton:false, offset:[0,-18] })
+      .setLatLng([ex.lat, ex.lon])
+      .setContent(div)
+      .openOn(map);
+
+    div.querySelector('#wb').addEventListener('click', e => openPractice(ex, e.currentTarget));
+  });
+});
+
+/* ── legend ── */
+const usedFams = [...new Set(EXERCISES.map(e => e.fam))];
+const leg = document.createElement('div');
+leg.className = 'map-legend';
+leg.innerHTML = usedFams.map(k => {
+  const f = FAM[k];
+  return `<div class="leg-row">
+    <span class="leg-dot" style="background:${f.color};"></span>
+    <span>${f.label}</span>
+  </div>`;
+}).join('');
+document.body.appendChild(leg);
+
+})();
+</script>
+</body>
+</html>

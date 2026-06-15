@@ -31,13 +31,41 @@
     .serif-source     { --serif: "Source Serif 4", Georgia, serif; }
     .serif-plex       { --serif: "IBM Plex Serif", Georgia, serif; }
     .serif-newsreader { --serif: "Newsreader", Georgia, serif; }
+
+    /* Cross-page nav */
+    .soma-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 28px;
+      font-family: "IBM Plex Mono", monospace; font-size: 10px;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(28,24,19,0.45); pointer-events: none;
+    }
+    .soma-nav > * { pointer-events: auto; }
+    .soma-nav .sn-mark { display: flex; gap: 9px; align-items: center; }
+    .soma-nav nav { display: flex; gap: 24px; }
+    .soma-nav nav a { color: inherit; text-decoration: none; transition: color .2s; }
+    .soma-nav nav a:hover { color: rgba(28,24,19,0.9); }
+    .soma-nav nav a.sn-active { color: rgba(28,24,19,0.9); }
   </style>
 
+  <script src="glyph-core.js"></script>
   <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 </head>
 <body>
+  <div class="soma-nav">
+    <div class="sn-mark">
+      <svg width="13" height="13" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="7" cy="7" r="2.2" fill="currentColor"/></svg>
+      <span>Soma Earth</span>
+    </div>
+    <nav>
+      <a href="Landing.html">Home</a>
+      <a href="atlas.html">Atlas</a>
+      <a href="archive.html">Archive</a>
+    </nav>
+  </div>
   <div id="app"></div>
 
   <script type="text/babel" src="design-canvas.jsx"></script>
@@ -112,18 +140,19 @@
               <DCArtboard id="glyph-grid"    label="C · Glyph grid"         width={900} height={560}><AtlasVariant kind="glyph" /></DCArtboard>
             </DCSection>
 
-            <DCSection id="system" title="The System" subtitle="Type, color, symbols">
+            <DCSection id="system" title="The System" subtitle="Type, color, marks, gestures">
               <DCArtboard id="type"      label="Typography · 3 voices"        width={1180} height={720}><TypeCard /></DCArtboard>
+              <DCArtboard id="symbols"   label="Marks · modular compound system" width={1180} height={760}><SymbolCard /></DCArtboard>
+              <DCArtboard id="gestures"  label="Gestures · Tai Chi form, drawn"  width={1180} height={560}><GestureCard /></DCArtboard>
               <DCArtboard id="palette-1" label="Palette 01 · Parchment"       width={760}  height={720}><ColorCard name="Parchment" idx={1} paletteClass="" /></DCArtboard>
               <DCArtboard id="palette-2" label="Palette 02 · Charcoal"        width={760}  height={720}><ColorCard name="Charcoal"  idx={2} paletteClass="palette-charcoal" /></DCArtboard>
               <DCArtboard id="palette-3" label="Palette 03 · Bronze"          width={760}  height={720}><ColorCard name="Bronze"    idx={3} paletteClass="palette-bronze" /></DCArtboard>
-              <DCArtboard id="symbols"   label="Symbols · motion vocabulary"  width={1180} height={720}><SymbolCard /></DCArtboard>
             </DCSection>
 
             <DCPostIt x={40} y={40}>
               Soma Earth — a future museum of global body culture.{"\n\n"}
-              Five product surfaces, three posters, three palette directions, three atlas readings.{"\n\n"}
-              Toggle Tweaks (toolbar) to recolor the archive, swap basemap, hide labels, or change the editorial serif.
+              NEW: Landing.html — the GSAP scroll experience (open it from the file list or the link in any catalogue row).{"\n\n"}
+              The glyph archive is now a modular system: 6 primitives compose every practice mark. Tai Chi gestures drawn as minimal vector figures.
             </DCPostIt>
           </DesignCanvas>
 

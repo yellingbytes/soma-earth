@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Soma Earth — A future museum of human wellness</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,380;0,8..60,400;0,8..60,500;1,8..60,300;1,8..60,400&family=IBM+Plex+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="glyph-core.js"></script>
+
+<style>
+  html { scroll-behavior: auto; overflow-x: clip; }
+  html, body { margin: 0; padding: 0; background: #ebe3d0; }
+  body {
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    color: #1c1813;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: #8a6a3a; color: #ebe3d0; }
+
+  /* ------- chrome ------- */
+  .lp-header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 22px 36px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-2);
+    transition: background .4s, box-shadow .4s;
+    pointer-events: none;
+  }
+  .lp-header > * { pointer-events: auto; }
+  .lp-header.is-scrolled {
+    background: rgba(235,227,208,0.88);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 1px 0 var(--rule);
+  }
+  .lp-header .mark { display: flex; gap: 10px; align-items: center; }
+  .lp-header nav { display: flex; gap: 28px; }
+  .lp-header nav a { color: var(--ink-3); text-decoration: none; transition: color .2s; }
+  .lp-header nav a:hover { color: var(--ink); }
+
+  section { position: relative; }
+  .vp { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+
+  /* ------- hero ------- */
+  .hero { text-align: center; align-items: center; padding: 76px 24px 100px; }
+  .hero > * { flex-shrink: 0; }
+  .hero-rings { width: 340px; height: 340px; margin-bottom: 14px; position: relative; }
+  .hero-rings svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-kicker { margin-bottom: 22px; }
+  .hero h1 {
+    font-family: var(--serif); font-weight: 380;
+    font-size: clamp(32px, 4.8vw, 70px);
+    line-height: 1.09; letter-spacing: -0.018em;
+    margin: 0; color: var(--ink); max-width: 680px;
+    text-wrap: balance;
+  }
+  .hero h1 em { font-style: italic; color: var(--ink-2); }
+
+  /* constellation nodes + labels */
+  .c-node { opacity: 0.5; }
+  .c-label { opacity: 0.42; }
+
+  /* field signals ticker */
+  .hero-signals {
+    display: flex; align-items: center; gap: 16px;
+    margin-top: 32px; max-width: 600px; width: 100%;
+    overflow: hidden;
+  }
+  .signals-label {
+    font-family: var(--mono); font-size: 9px; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--bronze); flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .signals-track-wrap {
+    overflow: hidden; flex: 1;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  }
+  .signals-track {
+    display: flex; align-items: center; gap: 0;
+    white-space: nowrap;
+    animation: signals-scroll 30s linear infinite;
+  }
+  .sig-item {
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.16em;
+    color: var(--ink-2); text-transform: uppercase; flex-shrink: 0;
+    padding: 0 14px;
+  }
+  .sig-sep {
+    color: var(--bronze); opacity: 0.38; font-family: var(--mono);
+    font-size: 8px; flex-shrink: 0;
+  }
+  @keyframes signals-scroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .signals-track { animation: none; }
+  }
+
+  /* editorial stats line */
+  .hero-stats {
+    margin-top: 18px;
+    font-family: var(--mono); font-size: 9px; letter-spacing: 0.34em;
+    text-transform: uppercase; color: var(--ink-3);
+  }
+
+  .hero-meta {
+    position: absolute; bottom: 34px; left: 0; right: 0;
+    display: flex; justify-content: space-between; padding: 0 36px;
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--ink-3);
+  }
+  .scroll-cue {
+    position: absolute; bottom: 72px; left: 50%; transform: translateX(-50%);
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.26em;
+    text-transform: uppercase; color: var(--bronze);
+    white-space: nowrap;
+  }
+
+  /* ------- manifesto ------- */
+  .manifesto { padding: 24vh 24px; display: flex; justify-content: center; }
+  .manifesto p {
+    font-family: var(--serif); font-weight: 380;
+    font-size: clamp(28px, 3.6vw, 52px);
+    line-height: 1.28; letter-spacing: -0.012em;
+    max-width: 880px; margin: 0; color: var(--ink);
+    text-wrap: pretty;
+  }
+  .manifesto .w { opacity: 0.13; }
+  .manifesto .accent { font-style: italic; color: var(--bronze); }
+
+  /* ------- glyph system ------- */
+  .glyphs { padding: 16vh 36px 18vh; border-top: 1px solid var(--rule); }
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7vh; }
+  .sec-head h2 {
+    font-family: var(--serif); font-weight: 380;
+    font-size: clamp(34px, 4vw, 58px); letter-spacing: -0.015em;
+    line-height: 1.05; margin: 0; max-width: 560px;
+  }
+  .sec-head h2 em { font-style: italic; color: var(--ink-2); }
+  .sec-no { font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em; color: var(--bronze); text-transform: uppercase; }
+
+  .prim-row {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 0;
+    border: 1px solid var(--rule); background: var(--mineral);
+  }
+  .prim-cell {
+    padding: 34px 20px 24px; text-align: center;
+    border-right: 1px solid var(--rule-soft);
+    color: var(--ink-2);
+  }
+  .prim-cell:last-child { border-right: none; }
+  .prim-cell .p-id { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; color: var(--bronze); }
+  .prim-cell .p-name { font-family: var(--serif); font-size: 20px; margin-top: 10px; color: var(--ink); }
+  .prim-cell .p-note { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); margin-top: 4px; }
+
+  .equation {
+    margin-top: 9vh; display: flex; align-items: center; justify-content: center; gap: clamp(14px, 4vw, 52px);
+  }
+  .eq-cell { text-align: center; color: var(--ink-2); }
+  .eq-op { font-family: var(--serif); font-size: clamp(28px, 3vw, 44px); color: var(--ink-3); font-style: italic; }
+  .eq-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-3); margin-top: 12px; }
+  .eq-label b { color: var(--bronze); font-weight: 500; }
+  .eq-rule {
+    text-align: center; margin-top: 7vh;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.24em;
+    text-transform: uppercase; color: var(--ink-3);
+  }
+
+  /* ------- catalogue ------- */
+  .catalogue { padding: 16vh 36px 10vh; border-top: 1px solid var(--rule); }
+  .cat-list { border-top: 1px solid var(--rule); }
+  .cat-row {
+    display: grid;
+    grid-template-columns: 92px 86px 1.3fr 1fr 1fr 40px;
+    align-items: center; gap: 18px;
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--rule-soft);
+    text-decoration: none; color: var(--ink);
+    transition: background .25s;
+  }
+  .cat-row:hover { background: var(--mineral); }
+  .cat-id { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; color: var(--bronze); }
+  .cat-glyph { color: var(--ink-2); display: flex; align-items: center; }
+  .cat-name { font-family: var(--serif); font-size: 22px; letter-spacing: -0.01em; }
+  .cat-region, .cat-mech { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+  .cat-arrow { font-family: var(--mono); color: var(--ink-3); text-align: right; transition: transform .25s, color .25s; }
+  .cat-row:hover .cat-arrow { transform: translateX(4px); color: var(--bronze); }
+  .cat-cta { margin-top: 7vh; display: flex; justify-content: center; }
+
+  /* ------- footer ------- */
+  .lp-footer { border-top: 1px solid var(--rule); padding: 8vh 36px 5vh; }
+  .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; margin-bottom: 7vh; }
+  .foot-grid .serif { font-size: 22px; line-height: 1.4; }
+  .foot-meta {
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 9px; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--ink-3);
+    border-top: 1px solid var(--rule-soft); padding-top: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .prim-row { grid-template-columns: repeat(3, 1fr); }
+    .prim-cell:nth-child(3) { border-right: none; }
+    .cat-row { grid-template-columns: 70px 60px 1fr 40px; }
+    .cat-region, .cat-mech { display: none; }
+    .foot-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ------- hero CTA ------- */
+  .hero-cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-top: 44px; padding: 14px 32px;
+    border: 1px solid rgba(28,24,19,0.35);
+    color: var(--ink); text-decoration: none;
+    font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    transition: background .22s, color .22s, border-color .22s;
+  }
+  .hero-cta:hover {
+    background: var(--ink); color: var(--paper);
+    border-color: var(--ink);
+  }
+</style>
+</head>
+<body class="soma">
+
+<header class="lp-header" id="header">
+  <div class="mark">
+    <svg width="13" height="13" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="0.8"></circle><circle cx="7" cy="7" r="2.2" fill="currentColor"></circle></svg>
+    <span>Soma Earth</span>
+  </div>
+  <nav>
+    <a href="Landing.html" style="color:var(--ink);">Home</a>
+    <a href="atlas.html">Atlas</a>
+    <a href="archive.html">Archive</a>
+  </nav>
+</header>
+
+<!-- 01 · HERO -->
+<section class="hero vp grain" data-screen-label="Hero">
+  <div class="hero-rings" id="heroRings"></div>
+  <div class="tag tag-bronze hero-kicker">◌ The Vitality Archive · Vol. IV</div>
+  <h1>The body is the<br/><em>world's oldest archive.</em></h1>
+  <div class="hero-signals" id="heroSignals" aria-label="Global practice field, live">
+    <span class="signals-label">◉ Field</span>
+    <div class="signals-track-wrap">
+      <div class="signals-track" id="signalsTrack"></div>
+    </div>
+  </div>
+  <div class="hero-stats">138 Practices · 47 Cultures · 6 Continents · 1 Human Body</div>
+  <a class="hero-cta" href="atlas.html">◉ Explore Soma Earth</a>
+  <div class="scroll-cue" id="scrollCue">◌ scroll slowly</div>
+</section>
+
+<!-- 02 · MANIFESTO -->
+<section class="manifesto" data-screen-label="Manifesto">
+  <p id="manifestoText">Every culture has invented a way to return to the body — through <span class="accent">breath</span>, through <span class="accent">rhythm</span>, through <span class="accent">ritual</span>. Soma Earth gathers them into one living archive.</p>
+</section>
+
+<!-- 03 · GLYPH SYSTEM -->
+<section class="glyphs" id="glyphs" data-screen-label="Glyph System">
+  <div class="sec-head">
+    <h2>Six marks.<br/><em>One language.</em></h2>
+    <span class="sec-no">02 · The modular mark system</span>
+  </div>
+
+  <div class="prim-row" id="primRow"></div>
+
+  <div class="equation" id="equation">
+    <div class="eq-cell" data-eq>
+      <div data-prim="BRE" data-size="120"></div>
+      <div class="eq-label"><b>BRE</b> · Breath<br/>the field</div>
+    </div>
+    <div class="eq-op" data-eq>+</div>
+    <div class="eq-cell" data-eq>
+      <div data-prim="FLO" data-size="120"></div>
+      <div class="eq-label"><b>FLO</b> · Flow<br/>the action</div>
+    </div>
+    <div class="eq-op" data-eq>=</div>
+    <div class="eq-cell" data-eq>
+      <div data-compound="BRE-01" data-size="170"></div>
+      <div class="eq-label"><b>BRE-01</b> · Tai Chi<br/>the practice mark</div>
+    </div>
+  </div>
+
+  <div class="eq-rule">PRIMARY PRIMITIVE = FIELD &nbsp;·&nbsp; SECONDARY MODULE = ACTION &nbsp;·&nbsp; SEAL RING = ARCHIVE ENTRY</div>
+</section>
+
+<!-- 05 · CATALOGUE -->
+<section class="catalogue" id="catalogue" data-screen-label="Catalogue">
+  <div class="sec-head">
+    <h2>Thirteen entries,<br/><em>opened.</em></h2>
+    <span class="sec-no">04 · From the catalogue of 138</span>
+  </div>
+  <div class="cat-list" id="catList"></div>
+  <div class="cat-cta">
+    <a class="btn" href="index.html" style="text-decoration:none;">↳ Enter the full archive canvas</a>
+  </div>
+</section>
+
+<!-- 06 · FOOTER -->
+<footer class="lp-footer grain" data-screen-label="Footer">
+  <div class="foot-grid">
+    <div>
+      <div class="tag tag-bronze" style="margin-bottom:16px;">◉ Soma Earth</div>
+      <div class="serif">The body keeps a calendar older than the one in the wall. We are simply writing it down.</div>
+    </div>
+    <div>
+      <div class="tag" style="margin-bottom:14px;">The Archive</div>
+      <div class="mono" style="font-size:10px; letter-spacing:0.16em; line-height:2.2; color:var(--ink-2); text-transform:uppercase;">
+        Atlas of birth regions<br/>Systems catalogue<br/>Practice mode<br/>Poster plates I–III
+      </div>
+    </div>
+    <div>
+      <div class="tag" style="margin-bottom:14px;">Colophon</div>
+      <div class="mono" style="font-size:10px; letter-spacing:0.16em; line-height:2.2; color:var(--ink-2); text-transform:uppercase;">
+        Source Serif 4 · Plex Sans · Plex Mono<br/>Parchment · Charcoal · Bronze<br/>Set in the mark system v0.5
+      </div>
+    </div>
+  </div>
+  <div class="foot-meta">
+    <span>◌ Vitality Archive · Open Access</span>
+    <span>A future museum of human wellness civilization</span>
+    <span>MMXXVI</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const GC = window.GlyphCore;
+  const $ = (s) => document.querySelector(s);
+
+  /* ---------- build hero rings + movement constellation ---------- */
+  const CNODE = [
+    { name: 'Breath',     x: 230, y:  52, tx: 230, ty:  30, anchor: 'middle' },
+    { name: 'Rhythm',     x: 384, y: 141, tx: 408, ty: 141, anchor: 'start'  },
+    { name: 'Flow',       x: 384, y: 319, tx: 408, ty: 319, anchor: 'start'  },
+    { name: 'Grounding',  x: 230, y: 408, tx: 230, ty: 432, anchor: 'middle' },
+    { name: 'Mobility',   x:  76, y: 319, tx:  52, ty: 319, anchor: 'end'    },
+    { name: 'Ritual',     x:  76, y: 141, tx:  52, ty: 141, anchor: 'end'    },
+  ];
+  /* hexagon edges + two spanning diagonals (Breath–Grounding, Rhythm–Mobility) */
+  const CEDGE = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,3],[1,4]];
+
+  const ringsEl = $("#heroRings");
+  ringsEl.innerHTML = `<svg viewBox="0 0 460 460" xmlns="http://www.w3.org/2000/svg">
+    ${CEDGE.map(([a,b]) =>
+      `<line x1="${CNODE[a].x}" y1="${CNODE[a].y}" x2="${CNODE[b].x}" y2="${CNODE[b].y}"
+        stroke="#8a6a3a" stroke-width="0.75" opacity="0.16"/>`
+    ).join('')}
+    ${[36,64,92,122,152].map((r,i) =>
+      `<circle class="h-ring" cx="230" cy="230" r="${r}" fill="none"
+        stroke="#8a6a3a" stroke-width="${i===0?1:0.6}"
+        opacity="${(0.75 - i*0.13).toFixed(2)}"${i===4?' stroke-dasharray="1 4"':''}/>`
+    ).join('')}
+    <circle cx="230" cy="230" r="2.6" fill="#8a6a3a"/>
+    ${CNODE.map(n =>
+      `<circle class="c-node" cx="${n.x}" cy="${n.y}" r="2.8" fill="#8a6a3a"/>
+      <text class="c-label" x="${n.tx}" y="${n.ty}" text-anchor="${n.anchor}"
+        dominant-baseline="middle" font-family="IBM Plex Mono,monospace"
+        font-size="11" letter-spacing="0.08em" fill="#8a6a3a">${n.name}</text>`
+    ).join('')}
+  </svg>`;
+
+  /* ---------- build field signals ticker ---------- */
+  const SIGNALS = [
+    'Kyoto · Radio Taiso',
+    'Chengdu · Tai Chi',
+    'Addis Ababa · Eskista',
+    'Rio de Janeiro · Capoeira',
+    'Helsinki · Nordic Walking',
+    'Seoul · Taekkyeon',
+    'Mumbai · Surya Namaskar',
+    'Dakar · Sabar',
+  ];
+  const trackEl = $("#signalsTrack");
+  /* double the list so the scroll loop is seamless */
+  trackEl.innerHTML = [...SIGNALS, ...SIGNALS].map(s =>
+    `<span class="sig-item">${s}</span><span class="sig-sep" aria-hidden="true">/</span>`
+  ).join('');
+
+  /* ---------- build primitives row ---------- */
+  $("#primRow").innerHTML = Object.entries(GC.PRIM_META).map(([k, v]) => `
+    <div class="prim-cell" data-prim-cell>
+      <div class="p-id">${k}</div>
+      <div style="display:flex;justify-content:center;margin:14px 0 6px;">${GC.primitive(k, { size: 96 })}</div>
+      <div class="p-name">${v.label}</div>
+      <div class="p-note">${v.note}</div>
+    </div>`).join("");
+
+  /* ---------- equation glyphs ---------- */
+  document.querySelectorAll("[data-prim]").forEach(el => {
+    el.innerHTML = GC.primitive(el.dataset.prim, { size: +el.dataset.size || 120 });
+  });
+  document.querySelectorAll("[data-compound]").forEach(el => {
+    el.innerHTML = GC.compoundFor(el.dataset.compound, { size: +el.dataset.size || 140, accent: "#8a6a3a" });
+  });
+
+  /* ---------- catalogue ---------- */
+  $("#catList").innerHTML = GC.GLYPH_ARCHIVE.map(e => `
+    <a class="cat-row" href="index.html" data-cat-row>
+      <span class="cat-id">${e.id}</span>
+      <span class="cat-glyph">${GC.compound(e.primary, e.secondary, { size: 56, accent: "#8a6a3a", sw: 2.6 })}</span>
+      <span class="cat-name">${e.name}</span>
+      <span class="cat-region">${e.region}</span>
+      <span class="cat-mech">${e.mechanism}</span>
+      <span class="cat-arrow">→</span>
+    </a>`).join("");
+
+  /* ---------- header on scroll ---------- */
+  addEventListener("scroll", () => {
+    $("#header").classList.toggle("is-scrolled", scrollY > 40);
+  }, { passive: true });
+
+  /* ---------- GSAP ---------- */
+  if (window.gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      /* hero rings: slow breath inhale/exhale */
+      gsap.to(".h-ring", {
+        scale: 1.06, transformOrigin: "230px 230px",
+        duration: 4.4, ease: "sine.inOut",
+        yoyo: true, repeat: -1, stagger: 0.35,
+      });
+
+      /* constellation nodes: slow vitality pulse (r attribute) */
+      gsap.to(".c-node", {
+        attr: { r: 4.4 },
+        duration: 4.0, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.65,
+      });
+
+      gsap.to("#scrollCue", {
+        opacity: 0.3, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: -1,
+      });
+
+      /* hero entrance — staggered rise */
+      gsap.from("#heroRings", {
+        scale: 0.93, opacity: 0, duration: 2.2, ease: "power2.out",
+      });
+      gsap.from(".c-node, .c-label", {
+        opacity: 0, duration: 1.6, ease: "power2.out", stagger: 0.1, delay: 0.6,
+      });
+      gsap.from(".hero h1, .hero-kicker, .hero-signals, .hero-stats, .hero-cta", {
+        y: 22, opacity: 0, duration: 1.1, ease: "power3.out", stagger: 0.1, delay: 0.2,
+      });
+
+      /* safety: force end-state if rAF was throttled in a background tab */
+      setTimeout(() => {
+        document.querySelectorAll(
+          ".hero h1, .hero-kicker, .hero-signals, .hero-stats, .hero-cta, #heroRings, .c-node, .c-label"
+        ).forEach(el => { el.style.opacity = ""; el.style.transform = ""; });
+      }, 3200);
+
+      /* manifesto: word-by-word scrub */
+      const mp = $("#manifestoText");
+      mp.innerHTML = mp.innerHTML.split(/(<span.*?<\/span>|\s+)/g).map(tok => {
+        if (!tok.trim()) return tok;
+        if (tok.startsWith("<span")) return tok.replace('class="accent"', 'class="accent w"');
+        return `<span class="w">${tok}</span>`;
+      }).join("");
+      gsap.to("#manifestoText .w", {
+        opacity: 1, stagger: 0.06, ease: "none",
+        scrollTrigger: { trigger: ".manifesto", start: "top 75%", end: "center 45%", scrub: true },
+      });
+
+      /* primitives: rise in */
+      gsap.from("[data-prim-cell]", {
+        y: 30, opacity: 0, duration: 0.8, ease: "power2.out", stagger: 0.09,
+        scrollTrigger: { trigger: "#primRow", start: "top 82%" },
+      });
+
+      /* equation: sequential reveal */
+      gsap.from("[data-eq]", {
+        y: 20, opacity: 0, duration: 0.7, ease: "power2.out", stagger: 0.22,
+        scrollTrigger: { trigger: "#equation", start: "top 80%" },
+      });
+
+      /* catalogue rows */
+      gsap.from("[data-cat-row]", {
+        y: 22, opacity: 0, duration: 0.6, ease: "power2.out", stagger: 0.05,
+        scrollTrigger: { trigger: "#catList", start: "top 85%" },
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
