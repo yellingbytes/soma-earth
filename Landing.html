@@ -50,10 +50,8 @@
   .vp { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
 
   /* ------- hero ------- */
-  .hero { text-align: center; align-items: center; padding: 76px 24px 100px; }
+  .hero { text-align: center; align-items: center; padding: 64px 24px 100px; }
   .hero > * { flex-shrink: 0; }
-  .hero-rings { width: 340px; height: 340px; margin-bottom: 14px; position: relative; }
-  .hero-rings svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hero-kicker { margin-bottom: 22px; }
   .hero h1 {
     font-family: var(--serif); font-weight: 380;
@@ -64,9 +62,41 @@
   }
   .hero h1 em { font-style: italic; color: var(--ink-2); }
 
-  /* constellation nodes + labels */
-  .c-node { opacity: 0.5; }
-  .c-label { opacity: 0.42; }
+  /* ------- living periodic field ------- */
+  .hero-field { width: 440px; height: 440px; margin-bottom: 6px; position: relative; }
+  .ef-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ef-link { stroke: var(--bronze); stroke-width: 0.8; opacity: 0; fill: none; }
+  .ef-nodes { position: absolute; inset: 0; }
+  .ef-node {
+    position: absolute; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    color: var(--ink-3); opacity: 0.55;
+    transition: color .6s ease, opacity .6s ease;
+  }
+  .ef-node svg { display: block; }
+  .ef-node .ef-code {
+    font-family: var(--mono); font-size: 8px; letter-spacing: 0.18em;
+  }
+  .ef-node.is-active { color: var(--bronze); opacity: 1; }
+  .ef-group-label {
+    position: absolute; transform: translate(-50%, -50%);
+    font-family: var(--mono); font-size: 7.5px; letter-spacing: 0.24em;
+    text-transform: uppercase; color: var(--ink-3); opacity: 0.32;
+    white-space: nowrap;
+  }
+  .ef-center {
+    position: absolute; left: 220px; top: 220px; transform: translate(-50%, -50%);
+    display: flex; flex-direction: column; align-items: center;
+    pointer-events: none;
+  }
+  .ef-stage { position: relative; width: 90px; height: 90px; display: flex; align-items: center; justify-content: center; }
+  .ef-idle, .ef-compound { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .ef-compound { opacity: 0; }
+  .ef-name { margin-top: 10px; font-family: var(--serif); font-size: 14px; color: var(--ink-2); opacity: 0; text-align: center; white-space: nowrap; }
+  .ef-name .ef-name-region { display: block; margin-top: 3px; font-family: var(--mono); font-size: 8px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
+  @media (max-width: 560px) {
+    .hero-field { transform: scale(0.68); margin: -68px 0; }
+  }
 
   /* field signals ticker */
   .hero-signals {
@@ -156,9 +186,11 @@
   .prim-cell {
     padding: 34px 20px 24px; text-align: center;
     border-right: 1px solid var(--rule-soft);
+    border-bottom: 1px solid var(--rule-soft);
     color: var(--ink-2);
   }
-  .prim-cell:last-child { border-right: none; }
+  .prim-cell:nth-child(6n) { border-right: none; }
+  .prim-row .prim-cell:nth-last-child(-n+6) { border-bottom: none; }
   .prim-cell .p-id { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; color: var(--bronze); }
   .prim-cell .p-name { font-family: var(--serif); font-size: 20px; margin-top: 10px; color: var(--ink); }
   .prim-cell .p-note { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); margin-top: 4px; }
@@ -210,7 +242,10 @@
 
   @media (max-width: 900px) {
     .prim-row { grid-template-columns: repeat(3, 1fr); }
-    .prim-cell:nth-child(3) { border-right: none; }
+    .prim-cell:nth-child(6n) { border-right: 1px solid var(--rule-soft); }
+    .prim-cell:nth-child(3n) { border-right: none; }
+    .prim-row .prim-cell:nth-last-child(-n+6) { border-bottom: 1px solid var(--rule-soft); }
+    .prim-row .prim-cell:nth-last-child(-n+3) { border-bottom: none; }
     .cat-row { grid-template-columns: 70px 60px 1fr 40px; }
     .cat-region, .cat-mech { display: none; }
     .foot-grid { grid-template-columns: 1fr; }
@@ -248,11 +283,27 @@
 
 <!-- 01 · HERO -->
 <section class="hero vp grain" data-screen-label="Hero">
-  <div class="hero-rings" id="heroRings"></div>
+  <div class="hero-field" id="heroField" role="img" aria-label="A living field of twelve elements of human vitality, periodically combining into wellness practices from cultures around the world">
+    <svg class="ef-svg" id="efSvg" viewBox="0 0 440 440"></svg>
+    <div class="ef-nodes" id="efNodes"></div>
+    <div class="ef-center" id="efCenter">
+      <div class="ef-stage">
+        <div class="ef-idle" id="efIdle">
+          <svg width="34" height="34" viewBox="0 0 34 34">
+            <circle cx="17" cy="17" r="2.6" fill="var(--bronze)"/>
+            <circle cx="17" cy="17" r="12" fill="none" stroke="var(--bronze)" stroke-width="0.7" opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="ef-compound" id="efCompound"></div>
+      </div>
+      <div class="ef-name" id="efName"></div>
+    </div>
+    <div class="ef-group-labels" id="efGroupLabels"></div>
+  </div>
   <div class="tag tag-bronze hero-kicker">◌ The Vitality Archive · Vol. IV</div>
   <h1>The body is the<br/><em>world's oldest archive.</em></h1>
-  <div class="hero-signals" id="heroSignals" aria-label="Global practice field, live">
-    <span class="signals-label">◉ Field</span>
+  <div class="hero-signals" id="heroSignals" aria-label="Live global observation feed of practices in progress">
+    <span class="signals-label">◉ Observed Now</span>
     <div class="signals-track-wrap">
       <div class="signals-track" id="signalsTrack"></div>
     </div>
@@ -270,7 +321,7 @@
 <!-- 03 · GLYPH SYSTEM -->
 <section class="glyphs" id="glyphs" data-screen-label="Glyph System">
   <div class="sec-head">
-    <h2>Six marks.<br/><em>One language.</em></h2>
+    <h2>Twelve elements.<br/><em>One language.</em></h2>
     <span class="sec-no">02 · The modular mark system</span>
   </div>
 
@@ -340,37 +391,48 @@
   const GC = window.GlyphCore;
   const $ = (s) => document.querySelector(s);
 
-  /* ---------- build hero rings + movement constellation ---------- */
-  const CNODE = [
-    { name: 'Breath',     x: 230, y:  52, tx: 230, ty:  30, anchor: 'middle' },
-    { name: 'Rhythm',     x: 384, y: 141, tx: 408, ty: 141, anchor: 'start'  },
-    { name: 'Flow',       x: 384, y: 319, tx: 408, ty: 319, anchor: 'start'  },
-    { name: 'Grounding',  x: 230, y: 408, tx: 230, ty: 432, anchor: 'middle' },
-    { name: 'Mobility',   x:  76, y: 319, tx:  52, ty: 319, anchor: 'end'    },
-    { name: 'Ritual',     x:  76, y: 141, tx:  52, ty: 141, anchor: 'end'    },
+  /* ---------- build the living periodic field ---------- */
+  const FIELD_R = 160;   // node orbit radius
+  const FIELD_C = 220;   // field center x/y
+  const ELEMENT_ORDER = ['BRE','RHY','BAL','GRO','FLO','MOB','END','POW','AWA','REC','COL','RIT'];
+  const GROUPS = [
+    { label: 'Foundations',    members: ['BRE','RHY','BAL','GRO'] },
+    { label: 'Dynamics',       members: ['FLO','MOB','END','POW'] },
+    { label: 'Inner Systems',  members: ['AWA','REC'] },
+    { label: 'Social Systems', members: ['COL','RIT'] },
   ];
-  /* hexagon edges + two spanning diagonals (Breath–Grounding, Rhythm–Mobility) */
-  const CEDGE = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,3],[1,4]];
+  function polar(r, deg) {
+    const rad = deg * Math.PI / 180;
+    return { x: FIELD_C + r * Math.cos(rad), y: FIELD_C + r * Math.sin(rad) };
+  }
+  const nodePos = {};
+  ELEMENT_ORDER.forEach((id, i) => { nodePos[id] = polar(FIELD_R, -90 + i * 30); });
 
-  const ringsEl = $("#heroRings");
-  ringsEl.innerHTML = `<svg viewBox="0 0 460 460" xmlns="http://www.w3.org/2000/svg">
-    ${CEDGE.map(([a,b]) =>
-      `<line x1="${CNODE[a].x}" y1="${CNODE[a].y}" x2="${CNODE[b].x}" y2="${CNODE[b].y}"
-        stroke="#8a6a3a" stroke-width="0.75" opacity="0.16"/>`
-    ).join('')}
-    ${[36,64,92,122,152].map((r,i) =>
-      `<circle class="h-ring" cx="230" cy="230" r="${r}" fill="none"
-        stroke="#8a6a3a" stroke-width="${i===0?1:0.6}"
-        opacity="${(0.75 - i*0.13).toFixed(2)}"${i===4?' stroke-dasharray="1 4"':''}/>`
-    ).join('')}
-    <circle cx="230" cy="230" r="2.6" fill="#8a6a3a"/>
-    ${CNODE.map(n =>
-      `<circle class="c-node" cx="${n.x}" cy="${n.y}" r="2.8" fill="#8a6a3a"/>
-      <text class="c-label" x="${n.tx}" y="${n.ty}" text-anchor="${n.anchor}"
-        dominant-baseline="middle" font-family="IBM Plex Mono,monospace"
-        font-size="11" letter-spacing="0.08em" fill="#8a6a3a">${n.name}</text>`
-    ).join('')}
-  </svg>`;
+  $("#efSvg").innerHTML = `
+    <circle cx="${FIELD_C}" cy="${FIELD_C}" r="${FIELD_R}" fill="none" stroke="var(--rule)" stroke-width="0.6" opacity="0.5"/>
+    <circle cx="${FIELD_C}" cy="${FIELD_C}" r="2" fill="var(--bronze)" opacity="0.5"/>
+    ${ELEMENT_ORDER.map(id => {
+      const p = nodePos[id];
+      return `<line class="ef-link" data-el="${id}" x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${FIELD_C}" y2="${FIELD_C}"
+        stroke-dasharray="${FIELD_R}" stroke-dashoffset="${FIELD_R}"/>`;
+    }).join('')}
+  `;
+
+  $("#efNodes").innerHTML = ELEMENT_ORDER.map(id => {
+    const p = nodePos[id];
+    const meta = GC.PRIM_META[id];
+    return `<div class="ef-node" data-el="${id}" style="left:${p.x.toFixed(1)}px; top:${p.y.toFixed(1)}px;" title="${meta.label} — ${meta.note}">
+      ${GC.primitive(id, { size: 38, sw: 1.7 })}
+      <span class="ef-code">${id}</span>
+    </div>`;
+  }).join('');
+
+  $("#efGroupLabels").innerHTML = GROUPS.map(g => {
+    const angles = g.members.map(id => ELEMENT_ORDER.indexOf(id) * 30 - 90);
+    const avgDeg = angles.reduce((a, b) => a + b, 0) / angles.length;
+    const p = polar(FIELD_R + 40, avgDeg);
+    return `<span class="ef-group-label" style="left:${p.x.toFixed(1)}px; top:${p.y.toFixed(1)}px;">${g.label}</span>`;
+  }).join('');
 
   /* ---------- build field signals ticker ---------- */
   const SIGNALS = [
@@ -428,17 +490,87 @@
     const mm = gsap.matchMedia();
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      /* hero rings: slow breath inhale/exhale */
-      gsap.to(".h-ring", {
-        scale: 1.06, transformOrigin: "230px 230px",
-        duration: 4.4, ease: "sine.inOut",
-        yoyo: true, repeat: -1, stagger: 0.35,
+      const F = "#heroField";
+
+      /* ---------- twelve elements, twelve motion personalities ---------- */
+      gsap.to(`${F} [data-el="BRE"] svg`, { scale: 1.08, duration: 3.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+      gsap.to(`${F} [data-el="RHY"] svg line`, {
+        scaleY: 1.45, duration: 0.7, ease: "sine.inOut", yoyo: true, repeat: -1,
+        stagger: { each: 0.12, repeat: -1 },
       });
 
-      /* constellation nodes: slow vitality pulse (r attribute) */
-      gsap.to(".c-node", {
-        attr: { r: 4.4 },
-        duration: 4.0, ease: "sine.inOut", yoyo: true, repeat: -1, stagger: 0.65,
+      gsap.to(`${F} [data-el="BAL"] .bal-beam`, {
+        rotation: 5, duration: 3, ease: "sine.inOut", yoyo: true, repeat: -1, svgOrigin: "50 48",
+      });
+
+      gsap.timeline({ repeat: -1, repeatDelay: 3 })
+        .to(`${F} [data-el="GRO"] svg`, { y: 4, duration: 0.5, ease: "power2.in" })
+        .to(`${F} [data-el="GRO"] svg`, { y: 0, duration: 1.3, ease: "power3.out" });
+
+      gsap.set(`${F} [data-el="FLO"] .flo-line`, { strokeDasharray: "6 4" });
+      gsap.to(`${F} [data-el="FLO"] .flo-line`, { strokeDashoffset: -40, duration: 2.2, ease: "none", repeat: -1 });
+
+      gsap.to(`${F} [data-el="MOB"] .mob-orbit`, {
+        rotation: "+=90", duration: 0.5, ease: "power2.inOut", repeat: -1, repeatDelay: 1.1, svgOrigin: "50 50",
+      });
+
+      gsap.to(`${F} [data-el="END"] .end-runner`, {
+        rotation: 360, duration: 3.2, ease: "none", repeat: -1, svgOrigin: "50 50",
+      });
+
+      gsap.timeline({ repeat: -1, repeatDelay: 1.6 })
+        .to(`${F} [data-el="POW"] svg`, { scaleY: 0.82, transformOrigin: "50% 90%", duration: 1.5, ease: "power1.in" })
+        .to(`${F} [data-el="POW"] svg`, { scaleY: 1.1, duration: 0.18, ease: "power4.out" })
+        .to(`${F} [data-el="POW"] svg`, { scaleY: 1, duration: 0.5, ease: "power2.out" });
+
+      gsap.to(`${F} [data-el="AWA"] .awa-iris`, { scale: 0.72, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: -1, svgOrigin: "50 50" });
+      gsap.to(`${F} [data-el="AWA"] .awa-pupil`, { opacity: 0.4, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+      gsap.fromTo(`${F} [data-el="REC"] .rec-ring`,
+        { scale: 1, opacity: 0.85 },
+        { scale: 3.2, opacity: 0, duration: 2.2, ease: "power1.out", repeat: -1, stagger: { each: 0.7, repeat: -1 }, svgOrigin: "50 50" }
+      );
+
+      gsap.to(`${F} [data-el="COL"] .col-dot`, {
+        scale: 1.6, opacity: 0.5, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: -1, repeatDelay: 1.0,
+      });
+
+      gsap.to(`${F} [data-el="RIT"] svg`, { rotation: 360, duration: 70, ease: "none", repeat: -1 });
+
+      /* ---------- elements combine: wellness practices emerge ---------- */
+      const PRACTICES = [
+        { id: "BRE-01", elements: ["BRE", "FLO", "BAL", "GRO"] },
+        { id: "BRE-03", elements: ["BRE", "RIT", "AWA", "MOB"] },
+        { id: "RHY-01", elements: ["RHY", "MOB", "COL", "END"] },
+        { id: "RHY-02", elements: ["RHY", "FLO", "COL", "BAL"] },
+        { id: "FLO-01", elements: ["FLO", "RHY", "POW", "MOB"] },
+      ];
+      const efIdle = $("#efIdle"), efCompound = $("#efCompound"), efName = $("#efName");
+      const combineTl = gsap.timeline({ repeat: -1, repeatDelay: 3.6, delay: 3.4 });
+
+      PRACTICES.forEach((p) => {
+        const entry = GC.GLYPH_ARCHIVE.find(g => g.id === p.id);
+        const nodes = p.elements.map(id => document.querySelector(`${F} [data-el="${id}"]`));
+        const links = p.elements.map(id => document.querySelector(`${F} .ef-link[data-el="${id}"]`));
+
+        combineTl
+          .call(() => nodes.forEach(n => n.classList.add("is-active")))
+          .to(links, { strokeDashoffset: 0, opacity: 1, duration: 0.9, ease: "power2.out", stagger: 0.08 })
+          .call(() => {
+            efCompound.innerHTML = GC.compoundFor(p.id, { size: 84, accent: "var(--bronze)" });
+            efName.innerHTML = `${entry.name}<span class="ef-name-region">${entry.region}</span>`;
+            gsap.set(efCompound, { scale: 0.5, opacity: 0 });
+          })
+          .to(efIdle, { opacity: 0, duration: 0.4 })
+          .to(efCompound, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(1.6)" }, "<")
+          .to(efName, { opacity: 1, duration: 0.6 }, "<0.1")
+          .to({}, { duration: 2.6 })
+          .call(() => nodes.forEach(n => n.classList.remove("is-active")))
+          .to([links, efCompound, efName], { opacity: 0, duration: 0.5, ease: "power2.in" })
+          .to(efIdle, { opacity: 1, duration: 0.5 }, "<0.1")
+          .call(() => gsap.set(links, { strokeDashoffset: FIELD_R }))
+          .to({}, { duration: 1.0 });
       });
 
       gsap.to("#scrollCue", {
@@ -446,11 +578,11 @@
       });
 
       /* hero entrance — staggered rise */
-      gsap.from("#heroRings", {
+      gsap.from("#heroField", {
         scale: 0.93, opacity: 0, duration: 2.2, ease: "power2.out",
       });
-      gsap.from(".c-node, .c-label", {
-        opacity: 0, duration: 1.6, ease: "power2.out", stagger: 0.1, delay: 0.6,
+      gsap.from(".ef-node, .ef-group-label", {
+        opacity: 0, duration: 1.6, ease: "power2.out", stagger: 0.05, delay: 0.5,
       });
       gsap.from(".hero h1, .hero-kicker, .hero-signals, .hero-stats, .hero-cta", {
         y: 22, opacity: 0, duration: 1.1, ease: "power3.out", stagger: 0.1, delay: 0.2,
@@ -459,7 +591,7 @@
       /* safety: force end-state if rAF was throttled in a background tab */
       setTimeout(() => {
         document.querySelectorAll(
-          ".hero h1, .hero-kicker, .hero-signals, .hero-stats, .hero-cta, #heroRings, .c-node, .c-label"
+          ".hero h1, .hero-kicker, .hero-signals, .hero-stats, .hero-cta, #heroField, .ef-node, .ef-group-label"
         ).forEach(el => { el.style.opacity = ""; el.style.transform = ""; });
       }, 3200);
 
