@@ -63,19 +63,19 @@
   .hero h1 em { font-style: italic; color: var(--ink-2); }
 
   /* ------- living periodic field ------- */
-  .hero-field { width: 440px; height: 440px; margin-bottom: 6px; position: relative; }
+  .hero-field { width: 500px; height: 500px; margin-bottom: 6px; position: relative; }
   .ef-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .ef-link { stroke: var(--bronze); stroke-width: 0.8; opacity: 0; fill: none; }
+  .ef-link { stroke: var(--bronze); stroke-width: 1.8; opacity: 0; fill: none; stroke-linecap: round; }
   .ef-nodes { position: absolute; inset: 0; }
   .ef-node {
     position: absolute; transform: translate(-50%, -50%);
-    display: flex; flex-direction: column; align-items: center; gap: 5px;
-    color: var(--ink-3); opacity: 0.55;
-    transition: color .6s ease, opacity .6s ease;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    color: var(--ink-2); opacity: 0.82;
+    transition: color .6s ease, opacity .6s ease, transform .6s ease;
   }
   .ef-node svg { display: block; }
   .ef-node .ef-code {
-    font-family: var(--mono); font-size: 8px; letter-spacing: 0.18em;
+    font-family: var(--mono); font-size: 9px; letter-spacing: 0.18em;
   }
   .ef-node.is-active { color: var(--bronze); opacity: 1; }
   .ef-group-label {
@@ -85,60 +85,24 @@
     white-space: nowrap;
   }
   .ef-center {
-    position: absolute; left: 220px; top: 220px; transform: translate(-50%, -50%);
+    position: absolute; left: 250px; top: 250px; transform: translate(-50%, -50%);
     display: flex; flex-direction: column; align-items: center;
     pointer-events: none;
   }
-  .ef-stage { position: relative; width: 90px; height: 90px; display: flex; align-items: center; justify-content: center; }
+  .ef-stage { position: relative; width: 106px; height: 106px; display: flex; align-items: center; justify-content: center; }
   .ef-idle, .ef-compound { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
   .ef-compound { opacity: 0; }
   .ef-name { margin-top: 10px; font-family: var(--serif); font-size: 14px; color: var(--ink-2); opacity: 0; text-align: center; white-space: nowrap; }
   .ef-name .ef-name-region { display: block; margin-top: 3px; font-family: var(--mono); font-size: 8px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); }
   @media (max-width: 560px) {
-    .hero-field { transform: scale(0.68); margin: -68px 0; }
-  }
-
-  /* field signals ticker */
-  .hero-signals {
-    display: flex; align-items: center; gap: 16px;
-    margin-top: 32px; max-width: 600px; width: 100%;
-    overflow: hidden;
-  }
-  .signals-label {
-    font-family: var(--mono); font-size: 9px; letter-spacing: 0.3em;
-    text-transform: uppercase; color: var(--bronze); flex-shrink: 0;
-    white-space: nowrap;
-  }
-  .signals-track-wrap {
-    overflow: hidden; flex: 1;
-    -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
-    mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
-  }
-  .signals-track {
-    display: flex; align-items: center; gap: 0;
-    white-space: nowrap;
-    animation: signals-scroll 30s linear infinite;
-  }
-  .sig-item {
-    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.16em;
-    color: var(--ink-2); text-transform: uppercase; flex-shrink: 0;
-    padding: 0 14px;
-  }
-  .sig-sep {
-    color: var(--bronze); opacity: 0.38; font-family: var(--mono);
-    font-size: 8px; flex-shrink: 0;
-  }
-  @keyframes signals-scroll {
-    0%   { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .signals-track { animation: none; }
+    /* scale() shrinks visually but keeps the 500px layout box — pull it back
+       in horizontally (and vertically) so the field doesn't force overflow */
+    .hero-field { transform: scale(0.6); margin: -100px; }
   }
 
   /* editorial stats line */
   .hero-stats {
-    margin-top: 18px;
+    margin-top: 40px;
     font-family: var(--mono); font-size: 9px; letter-spacing: 0.34em;
     text-transform: uppercase; color: var(--ink-3);
   }
@@ -246,6 +210,14 @@
     .prim-cell:nth-child(3n) { border-right: none; }
     .prim-row .prim-cell:nth-last-child(-n+6) { border-bottom: 1px solid var(--rule-soft); }
     .prim-row .prim-cell:nth-last-child(-n+3) { border-bottom: none; }
+    /* let the fixed-size glyph svg shrink with its column so 3 cells fit
+       (min-width:0 lets grid tracks shrink below their min-content) */
+    .prim-cell { padding-left: 12px; padding-right: 12px; min-width: 0; }
+    .prim-cell svg { width: 100%; height: auto; max-width: 96px; }
+    /* equation: fixed-size glyphs (120/120/170) overflow — let them flex-scale */
+    .equation { gap: 10px; }
+    .eq-cell { flex: 1 1 0; min-width: 0; }
+    .eq-cell svg { width: 100%; height: auto; }
     .cat-row { grid-template-columns: 70px 60px 1fr 40px; }
     .cat-region, .cat-mech { display: none; }
     .foot-grid { grid-template-columns: 1fr; }
@@ -253,17 +225,20 @@
 
   /* ------- hero CTA ------- */
   .hero-cta {
-    display: inline-flex; align-items: center; gap: 10px;
-    margin-top: 44px; padding: 14px 32px;
-    border: 1px solid rgba(28,24,19,0.35);
-    color: var(--ink); text-decoration: none;
-    font-family: var(--mono); font-size: 10.5px;
-    letter-spacing: 0.22em; text-transform: uppercase;
-    transition: background .22s, color .22s, border-color .22s;
+    display: inline-flex; align-items: center; gap: 12px;
+    margin-top: 44px; padding: 19px 44px;
+    background: var(--ink); border: 1px solid var(--ink);
+    color: var(--paper); text-decoration: none;
+    font-family: var(--mono); font-size: 12px; font-weight: 500;
+    letter-spacing: 0.24em; text-transform: uppercase;
+    box-shadow: 0 10px 30px -12px rgba(28,24,19,0.55);
+    transition: background .22s, color .22s, border-color .22s, transform .22s, box-shadow .22s;
   }
   .hero-cta:hover {
-    background: var(--ink); color: var(--paper);
-    border-color: var(--ink);
+    background: var(--bronze); border-color: var(--bronze);
+    color: var(--paper);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 38px -12px rgba(138,106,58,0.6);
   }
 </style>
 </head>
@@ -284,7 +259,7 @@
 <!-- 01 · HERO -->
 <section class="hero vp grain" data-screen-label="Hero">
   <div class="hero-field" id="heroField" role="img" aria-label="A living field of twelve elements of human vitality, periodically combining into wellness practices from cultures around the world">
-    <svg class="ef-svg" id="efSvg" viewBox="0 0 440 440"></svg>
+    <svg class="ef-svg" id="efSvg" viewBox="0 0 500 500"></svg>
     <div class="ef-nodes" id="efNodes"></div>
     <div class="ef-center" id="efCenter">
       <div class="ef-stage">
@@ -302,12 +277,6 @@
   </div>
   <div class="tag tag-bronze hero-kicker">◌ The Vitality Archive · Vol. IV</div>
   <h1>The body is the<br/><em>world's oldest archive.</em></h1>
-  <div class="hero-signals" id="heroSignals" aria-label="Live global observation feed of practices in progress">
-    <span class="signals-label">◉ Observed Now</span>
-    <div class="signals-track-wrap">
-      <div class="signals-track" id="signalsTrack"></div>
-    </div>
-  </div>
   <div class="hero-stats">138 Practices · 47 Cultures · 6 Continents · 1 Human Body</div>
   <a class="hero-cta" href="atlas.html">◉ Explore Soma Earth</a>
   <div class="scroll-cue" id="scrollCue">◌ scroll slowly</div>
@@ -392,8 +361,10 @@
   const $ = (s) => document.querySelector(s);
 
   /* ---------- build the living periodic field ---------- */
-  const FIELD_R = 160;   // node orbit radius
-  const FIELD_C = 220;   // field center x/y
+  const FIELD_R = 188;   // node orbit radius
+  const FIELD_C = 250;   // field center x/y
+  const CENTER_GAP = 70; // clearance kept around the center icon — links stop here
+  const LINK_LEN = FIELD_R - CENTER_GAP;
   const ELEMENT_ORDER = ['BRE','RHY','BAL','GRO','FLO','MOB','END','POW','AWA','REC','COL','RIT'];
   const GROUPS = [
     { label: 'Foundations',    members: ['BRE','RHY','BAL','GRO'] },
@@ -405,16 +376,20 @@
     const rad = deg * Math.PI / 180;
     return { x: FIELD_C + r * Math.cos(rad), y: FIELD_C + r * Math.sin(rad) };
   }
-  const nodePos = {};
-  ELEMENT_ORDER.forEach((id, i) => { nodePos[id] = polar(FIELD_R, -90 + i * 30); });
+  const nodePos = {}, innerPos = {};
+  ELEMENT_ORDER.forEach((id, i) => {
+    const deg = -90 + i * 30;
+    nodePos[id]  = polar(FIELD_R, deg);
+    innerPos[id] = polar(CENTER_GAP, deg);  // link endpoint, clear of the center icon
+  });
 
   $("#efSvg").innerHTML = `
     <circle cx="${FIELD_C}" cy="${FIELD_C}" r="${FIELD_R}" fill="none" stroke="var(--rule)" stroke-width="0.6" opacity="0.5"/>
-    <circle cx="${FIELD_C}" cy="${FIELD_C}" r="2" fill="var(--bronze)" opacity="0.5"/>
+    <circle cx="${FIELD_C}" cy="${FIELD_C}" r="${CENTER_GAP}" fill="none" stroke="var(--rule)" stroke-width="0.6" opacity="0.35"/>
     ${ELEMENT_ORDER.map(id => {
-      const p = nodePos[id];
-      return `<line class="ef-link" data-el="${id}" x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${FIELD_C}" y2="${FIELD_C}"
-        stroke-dasharray="${FIELD_R}" stroke-dashoffset="${FIELD_R}"/>`;
+      const p = nodePos[id], q = innerPos[id];
+      return `<line class="ef-link" data-el="${id}" x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${q.x.toFixed(1)}" y2="${q.y.toFixed(1)}"
+        stroke-dasharray="${LINK_LEN.toFixed(1)}" stroke-dashoffset="${LINK_LEN.toFixed(1)}"/>`;
     }).join('')}
   `;
 
@@ -422,7 +397,7 @@
     const p = nodePos[id];
     const meta = GC.PRIM_META[id];
     return `<div class="ef-node" data-el="${id}" style="left:${p.x.toFixed(1)}px; top:${p.y.toFixed(1)}px;" title="${meta.label} — ${meta.note}">
-      ${GC.primitive(id, { size: 38, sw: 1.7 })}
+      ${GC.primitive(id, { size: 46, sw: 1.9 })}
       <span class="ef-code">${id}</span>
     </div>`;
   }).join('');
@@ -433,23 +408,6 @@
     const p = polar(FIELD_R + 40, avgDeg);
     return `<span class="ef-group-label" style="left:${p.x.toFixed(1)}px; top:${p.y.toFixed(1)}px;">${g.label}</span>`;
   }).join('');
-
-  /* ---------- build field signals ticker ---------- */
-  const SIGNALS = [
-    'Kyoto · Radio Taiso',
-    'Chengdu · Tai Chi',
-    'Addis Ababa · Eskista',
-    'Rio de Janeiro · Capoeira',
-    'Helsinki · Nordic Walking',
-    'Seoul · Taekkyeon',
-    'Mumbai · Surya Namaskar',
-    'Dakar · Sabar',
-  ];
-  const trackEl = $("#signalsTrack");
-  /* double the list so the scroll loop is seamless */
-  trackEl.innerHTML = [...SIGNALS, ...SIGNALS].map(s =>
-    `<span class="sig-item">${s}</span><span class="sig-sep" aria-hidden="true">/</span>`
-  ).join('');
 
   /* ---------- build primitives row ---------- */
   $("#primRow").innerHTML = Object.entries(GC.PRIM_META).map(([k, v]) => `
@@ -558,7 +516,7 @@
           .call(() => nodes.forEach(n => n.classList.add("is-active")))
           .to(links, { strokeDashoffset: 0, opacity: 1, duration: 0.9, ease: "power2.out", stagger: 0.08 })
           .call(() => {
-            efCompound.innerHTML = GC.compoundFor(p.id, { size: 84, accent: "var(--bronze)" });
+            efCompound.innerHTML = GC.compoundFor(p.id, { size: 98, accent: "var(--bronze)" });
             efName.innerHTML = `${entry.name}<span class="ef-name-region">${entry.region}</span>`;
             gsap.set(efCompound, { scale: 0.5, opacity: 0 });
           })
@@ -569,7 +527,7 @@
           .call(() => nodes.forEach(n => n.classList.remove("is-active")))
           .to([links, efCompound, efName], { opacity: 0, duration: 0.5, ease: "power2.in" })
           .to(efIdle, { opacity: 1, duration: 0.5 }, "<0.1")
-          .call(() => gsap.set(links, { strokeDashoffset: FIELD_R }))
+          .call(() => gsap.set(links, { strokeDashoffset: LINK_LEN }))
           .to({}, { duration: 1.0 });
       });
 
@@ -584,14 +542,14 @@
       gsap.from(".ef-node, .ef-group-label", {
         opacity: 0, duration: 1.6, ease: "power2.out", stagger: 0.05, delay: 0.5,
       });
-      gsap.from(".hero h1, .hero-kicker, .hero-signals, .hero-stats, .hero-cta", {
+      gsap.from(".hero h1, .hero-kicker, .hero-stats, .hero-cta", {
         y: 22, opacity: 0, duration: 1.1, ease: "power3.out", stagger: 0.1, delay: 0.2,
       });
 
       /* safety: force end-state if rAF was throttled in a background tab */
       setTimeout(() => {
         document.querySelectorAll(
-          ".hero h1, .hero-kicker, .hero-signals, .hero-stats, .hero-cta, #heroField, .ef-node, .ef-group-label"
+          ".hero h1, .hero-kicker, .hero-stats, .hero-cta, #heroField, .ef-node, .ef-group-label"
         ).forEach(el => { el.style.opacity = ""; el.style.transform = ""; });
       }, 3200);
 
