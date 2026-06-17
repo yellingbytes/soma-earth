@@ -13,12 +13,18 @@
   // PRIMITIVES — each drawn centered in a 100×100 box, stroke-based
   // ---------------------------------------------------------------
   const PRIM_META = {
-    BRE: { label: "Breath",    note: "cyclical · expanding" },
-    RHY: { label: "Rhythm",    note: "pulse · repetition" },
-    FLO: { label: "Flow",      note: "continuous · liquid" },
-    RIT: { label: "Ritual",    note: "sacred · radial" },
-    MOB: { label: "Mobility",  note: "articulated · orbital" },
-    GRO: { label: "Grounding", note: "rooted · weighted" },
+    BRE: { label: "Breath",     note: "cyclical · expanding" },
+    RHY: { label: "Rhythm",     note: "pulse · repetition" },
+    BAL: { label: "Balance",    note: "oscillating · centered" },
+    GRO: { label: "Grounding",  note: "rooted · weighted" },
+    FLO: { label: "Flow",       note: "continuous · liquid" },
+    MOB: { label: "Mobility",   note: "articulated · orbital" },
+    END: { label: "Endurance",  note: "sustained · cyclical" },
+    POW: { label: "Power",      note: "stored · released" },
+    AWA: { label: "Awareness",  note: "focused · attentive" },
+    REC: { label: "Recovery",   note: "dispersing · restorative" },
+    COL: { label: "Collective", note: "synchronized · shared" },
+    RIT: { label: "Ritual",     note: "sacred · radial" },
   };
 
   function primitiveSVG(fam, { stroke = "currentColor", sw = 1.4 } = {}) {
@@ -36,7 +42,7 @@
                 stroke="${stroke}" stroke-width="${sw * 1.6}" stroke-linecap="round"/>`).join("");
       }
       case "FLO": return `
-        <path d="M 12 50 C 26 28, 40 72, 54 50 S 80 30, 88 50"
+        <path class="flo-line" d="M 12 50 C 26 28, 40 72, 54 50 S 80 30, 88 50"
               fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>
         <path d="M 12 50 C 26 28, 40 72, 54 50 S 80 30, 88 50"
               fill="none" stroke="${stroke}" stroke-width="${sw * 3}" stroke-linecap="round" opacity="0.15"/>
@@ -54,17 +60,54 @@
         return s;
       }
       case "MOB": {
-        let s = `<circle cx="50" cy="50" r="20" fill="none" stroke="${stroke}" stroke-width="${sw}"/>
+        let s = `<circle cx="50" cy="50" r="20" fill="none" stroke="${stroke}" stroke-width="${sw}"/><g class="mob-orbit">
                  <circle cx="50" cy="50" r="34" fill="none" stroke="${stroke}" stroke-width="${sw * 0.7}" stroke-dasharray="2 4" opacity="0.6"/>`;
         [[50, 16], [84, 50], [50, 84], [16, 50]].forEach(([x, y]) => {
           s += `<circle cx="${x}" cy="${y}" r="2.6" fill="${stroke}"/>`;
         });
+        s += `</g>`;
         return s;
       }
       case "GRO": return `
         <path d="M 50 22 L 76 68 L 24 68 Z" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
         <line x1="16" y1="78" x2="84" y2="78" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>
         <line x1="28" y1="85" x2="72" y2="85" stroke="${stroke}" stroke-width="${sw * 0.7}" stroke-linecap="round" opacity="0.5"/>`;
+      case "BAL": return `
+        <line x1="50" y1="48" x2="50" y2="62" stroke="${stroke}" stroke-width="${sw * 0.8}"/>
+        <path d="M 50 62 L 38 80 L 62 80 Z" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+        <g class="bal-beam">
+          <line x1="20" y1="48" x2="80" y2="48" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>
+          <circle cx="20" cy="48" r="6" fill="none" stroke="${stroke}" stroke-width="${sw}"/>
+          <circle cx="80" cy="48" r="6" fill="none" stroke="${stroke}" stroke-width="${sw}"/>
+        </g>`;
+      case "END": return `
+        <circle cx="50" cy="50" r="30" fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="0.5"/>
+        <circle class="end-runner" cx="50" cy="20" r="3.2" fill="${stroke}"/>`;
+      case "POW": return `
+        <path d="M 50 80 L 50 70 L 35 63 L 65 51 L 35 39 L 65 27 L 50 20"
+          fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="28" y1="86" x2="72" y2="86" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" opacity="0.5"/>`;
+      case "AWA": {
+        let s = `<circle cx="50" cy="50" r="30" fill="none" stroke="${stroke}" stroke-width="${sw * 0.7}" opacity="0.45"/><g class="awa-iris">`;
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          const x1 = 50 + Math.cos(a) * 10, y1 = 50 + Math.sin(a) * 10;
+          const x2 = 50 + Math.cos(a) * 23, y2 = 50 + Math.sin(a) * 23;
+          s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+                 stroke="${stroke}" stroke-width="${sw * 1.4}" stroke-linecap="round"/>`;
+        }
+        s += `</g><circle class="awa-pupil" cx="50" cy="50" r="3" fill="${stroke}"/>`;
+        return s;
+      }
+      case "REC": return `
+        <circle class="rec-ring" cx="50" cy="50" r="7" fill="none" stroke="${stroke}" stroke-width="${sw}"/>
+        <circle class="rec-ring" cx="50" cy="50" r="7" fill="none" stroke="${stroke}" stroke-width="${sw}"/>
+        <circle class="rec-ring" cx="50" cy="50" r="7" fill="none" stroke="${stroke}" stroke-width="${sw}"/>
+        <circle cx="50" cy="50" r="2.4" fill="${stroke}"/>`;
+      case "COL": return `
+        <circle cx="50" cy="50" r="32" fill="none" stroke="${stroke}" stroke-width="${sw * 0.6}" stroke-dasharray="1 5" opacity="0.4"/>
+        ${[[50, 28], [31, 40], [69, 40], [38, 64], [62, 64]].map(([x, y]) =>
+          `<circle class="col-dot" cx="${x}" cy="${y}" r="4" fill="${stroke}"/>`).join("")}`;
       default: return "";
     }
   }

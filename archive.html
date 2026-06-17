@@ -141,16 +141,6 @@ html, body { height: 100%; margin: 0; padding: 0; overflow: hidden;
 /* ── list area ── */
 .arc-list { display: flex; flex-direction: column; min-height: 0; background: var(--paper); }
 
-.arc-thead {
-  display: grid;
-  grid-template-columns: 92px 76px 1.4fr 1fr 1.1fr 40px;
-  padding: 10px 20px; border-bottom: 1px solid var(--rule);
-  background: var(--mineral);
-  font-family: var(--mono); font-size: 9px; letter-spacing: 0.18em;
-  text-transform: uppercase; color: var(--ink-3);
-  flex-shrink: 0;
-}
-
 .arc-rows { flex: 1; overflow-y: auto; }
 .arc-rows::-webkit-scrollbar { width: 4px; }
 .arc-rows::-webkit-scrollbar-track { background: transparent; }
@@ -165,11 +155,6 @@ html, body { height: 100%; margin: 0; padding: 0; overflow: hidden;
   transition: background .18s;
 }
 .arc-row:hover { background: var(--mineral); }
-.arc-row.highlighted { background: var(--mineral); }
-.arc-row.highlighted::before {
-  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
-  width: 2px; background: var(--bronze);
-}
 .ar-id { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; color: var(--bronze); }
 .ar-glyph { display: flex; align-items: center; color: var(--ink-2); }
 .ar-name { font-family: var(--serif); font-size: 22px; letter-spacing: -0.01em; }
@@ -268,10 +253,6 @@ html, body { height: 100%; margin: 0; padding: 0; overflow: hidden;
 
     <!-- list -->
     <div class="arc-list">
-      <div class="arc-thead">
-        <span>ID</span><span></span><span>Practice</span><span>Region</span>
-        <span>Mechanism</span><span></span>
-      </div>
       <div class="arc-count" id="arcCount">22 practices</div>
       <div class="arc-rows" id="arcRows"></div>
     </div>
@@ -314,16 +295,19 @@ const ARCHIVE = [
   { id:"GRO-03", name:"Aboriginal Ground Dance",    region:"Australia",          continent:"Oceania",       mechanism:"grounding + ancestral ritual",      year:"ancestral",  fam:"GRO", lat:-25,  lon:134,  query:"aboriginal dance movement explanation australia cultural tutorial" },
 ];
 
-const FAM = {
-  BRE:{ label:"Breath",        glyph:"◌", color:"#3a5f8a" },
-  RHY:{ label:"Rhythm",        glyph:"⌇", color:"#7a6030" },
-  MOB:{ label:"Mobility",      glyph:"◎", color:"#8a7030" },
-  ANI:{ label:"Animal Motion", glyph:"◈", color:"#7a4a72" },
-  RIT:{ label:"Ritual",        glyph:"✺", color:"#8a3535" },
-  FLO:{ label:"Flow",          glyph:"～", color:"#3a7a6a" },
-  GRO:{ label:"Grounding",     glyph:"▲", color:"#6a5a28" },
-  STR:{ label:"Strength",      glyph:"║", color:"#7a4428" },
-  COL:{ label:"Collective",    glyph:"◉", color:"#3a5a6a" },
+/* compound-mark pairing for rows not already catalogued in GlyphCore's
+   GLYPH_ARCHIVE — keeps every row's icon the same primary+secondary
+   compound style used on the home view */
+const EXTRA_COMPOUNDS = {
+  "ANI-01": { primary: "FLO", secondary: "MOB" },
+  "BRE-04": { primary: "BRE", secondary: "AWA" },
+  "RIT-02": { primary: "RIT", secondary: "RHY" },
+  "COL-01": { primary: "COL", secondary: "RHY" },
+  "RIT-03": { primary: "RIT", secondary: "FLO" },
+  "STR-01": { primary: "POW", secondary: "RIT" },
+  "MOB-03": { primary: "MOB", secondary: "BAL" },
+  "FLO-02": { primary: "AWA", secondary: "REC" },
+  "GRO-03": { primary: "GRO", secondary: "RIT" },
 };
 
 const YT_API_KEY = '';
@@ -442,11 +426,12 @@ function render() {
 
   const GC = window.GlyphCore;
   container.innerHTML = '';
-  rows.forEach((r, i) => {
-    const f = FAM[r.fam] || FAM.BRE;
-    const glyphSvg = GC ? GC.primitive(r.fam, { size: 52, sw: 2, accent: f.color }) : `<span style="color:${f.color};font-size:16px;">${f.glyph}</span>`;
+  rows.forEach((r) => {
+    const archEntry = GC && GC.GLYPH_ARCHIVE.find(g => g.id === r.id);
+    const pair = archEntry || EXTRA_COMPOUNDS[r.id];
+    const glyphSvg = GC ? GC.compound(pair.primary, pair.secondary, { size: 56, accent: "#8a6a3a", sw: 2.6 }) : '';
     const row = document.createElement('div');
-    row.className = 'arc-row' + (i === 0 && !searchQ && !activeMechs.size && !activeCont ? ' highlighted' : '');
+    row.className = 'arc-row';
     row.innerHTML = `
       <span class="ar-id">${r.id}</span>
       <span class="ar-glyph">${glyphSvg}</span>
