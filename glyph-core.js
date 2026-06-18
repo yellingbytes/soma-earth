@@ -27,87 +27,128 @@
     RIT: { label: "Ritual",     note: "sacred · radial" },
   };
 
+  // ---------------------------------------------------------------
+  // ARCHIVE SEAL LANGUAGE — one stroke system, one geometry vocabulary
+  //
+  //   Two weights only:  primary = sw   ·   construction = sw * 0.5  (2:1)
+  //   Four primitives:   circle · arc · line · point   (nothing else)
+  //   Points are filled circles of a single radius.   No opacity hierarchy.
+  //
+  // Every seal is built through the helpers below, so no shape can drift
+  // off-weight or off-grid. Centred in a 100×100 field, origin (50,50).
+  // ---------------------------------------------------------------
+  const TAU = Math.PI * 2;
+  const pol = (r, deg, cx = 50, cy = 50) => {
+    const a = (deg - 90) * Math.PI / 180;            // 0° = north, clockwise
+    return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+  };
+  const f2 = (n) => n.toFixed(2);
+
+  function _ring(r, w, stroke, cx = 50, cy = 50, cls = "") {
+    return `<circle ${cls ? `class="${cls}" ` : ""}cx="${cx}" cy="${cy}" r="${f2(r)}" fill="none" stroke="${stroke}" stroke-width="${f2(w)}"/>`;
+  }
+  function _seg(x1, y1, x2, y2, w, stroke, cls = "") {
+    return `<line ${cls ? `class="${cls}" ` : ""}x1="${f2(x1)}" y1="${f2(y1)}" x2="${f2(x2)}" y2="${f2(y2)}" stroke="${stroke}" stroke-width="${f2(w)}" stroke-linecap="round"/>`;
+  }
+  function _pt(cx, cy, r, stroke, cls = "") {
+    return `<circle ${cls ? `class="${cls}" ` : ""}cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r)}" fill="${stroke}"/>`;
+  }
+  // arc spanning deg a0→a1 (clockwise) on radius r, centred (cx,cy)
+  function _arc(r, a0, a1, w, stroke, cx = 50, cy = 50, cls = "") {
+    const p0 = pol(r, a0, cx, cy), p1 = pol(r, a1, cx, cy);
+    const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
+    return `<path ${cls ? `class="${cls}" ` : ""}d="M ${f2(p0.x)} ${f2(p0.y)} A ${f2(r)} ${f2(r)} 0 ${large} 1 ${f2(p1.x)} ${f2(p1.y)}" fill="none" stroke="${stroke}" stroke-width="${f2(w)}" stroke-linecap="round"/>`;
+  }
+
   function primitiveSVG(fam, { stroke = "currentColor", sw = 1.4 } = {}) {
+    const P = sw;            // primary stroke
+    const C = sw * 0.5;      // construction stroke
+    const pt = sw * 1.5;     // point radius
+
     switch (fam) {
-      case "BRE": return `
-        <circle cx="50" cy="50" r="12" fill="none" stroke="${stroke}" stroke-width="${sw}"/>
-        <circle cx="50" cy="50" r="24" fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="0.7"/>
-        <circle cx="50" cy="50" r="36" fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="0.45"/>
-        <circle cx="50" cy="50" r="2.2" fill="${stroke}"/>`;
+      // BREATH — concentric rings breathe outward from the origin
+      case "BRE": return `<g class="g-bre">
+          ${_ring(14, P, stroke)}${_ring(27, P, stroke)}${_ring(40, C, stroke)}
+        </g>${_pt(50, 50, pt, stroke)}`;
+
+      // RHYTHM — equal ticks pulse in sequence along a measured line
       case "RHY": {
         const xs = [26, 38, 50, 62, 74];
-        const hs = [18, 34, 26, 42, 22];
-        return xs.map((x, i) => `
-          <line x1="${x}" y1="${50 - hs[i] / 2}" x2="${x}" y2="${50 + hs[i] / 2}"
-                stroke="${stroke}" stroke-width="${sw * 1.6}" stroke-linecap="round"/>`).join("");
+        return xs.map((x) =>
+          _seg(x, 34, x, 66, P, stroke, "r-tick")).join("");
       }
+
+      // BALANCE — a beam oscillating about its centre
+      case "BAL": return `<g class="g-bal">
+          ${_seg(14, 50, 86, 50, P, stroke)}${_pt(14, 50, pt, stroke)}${_pt(86, 50, pt, stroke)}
+        </g>${_pt(50, 50, pt * 0.9, stroke)}`;
+
+      // GROUNDING — a plumb bob settling toward the baseline
+      case "GRO": return `<g class="g-gro">
+          ${_seg(50, 24, 50, 60, C, stroke)}${_pt(50, 62, pt * 1.5, stroke)}
+        </g>${_seg(28, 76, 72, 76, P, stroke)}`;
+
+      // FLOW — a single wave travelling across the field
       case "FLO": return `
-        <path class="flo-line" d="M 12 50 C 26 28, 40 72, 54 50 S 80 30, 88 50"
-              fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>
-        <path d="M 12 50 C 26 28, 40 72, 54 50 S 80 30, 88 50"
-              fill="none" stroke="${stroke}" stroke-width="${sw * 3}" stroke-linecap="round" opacity="0.15"/>
-        <circle cx="12" cy="50" r="2" fill="${stroke}"/>
-        <circle cx="88" cy="50" r="2" fill="${stroke}"/>`;
-      case "RIT": {
-        let s = `<circle cx="50" cy="50" r="3" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`;
-        for (let i = 0; i < 8; i++) {
-          const a = (i * Math.PI) / 4;
-          const x1 = 50 + Math.cos(a) * 16, y1 = 50 + Math.sin(a) * 16;
-          const x2 = 50 + Math.cos(a) * 36, y2 = 50 + Math.sin(a) * 36;
-          s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
-                 stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" ${i % 2 ? `opacity="0.5"` : ""}/>`;
-        }
-        return s;
-      }
+        <path class="flo-line" d="M 14 50 C 26 32, 38 68, 50 50 S 74 32, 86 50"
+              fill="none" stroke="${stroke}" stroke-width="${f2(P)}" stroke-linecap="round"/>
+        ${_pt(14, 50, pt, stroke)}${_pt(86, 50, pt, stroke)}`;
+
+      // MOBILITY — articulated points orbiting a fixed core
       case "MOB": {
-        let s = `<circle cx="50" cy="50" r="20" fill="none" stroke="${stroke}" stroke-width="${sw}"/><g class="mob-orbit">
-                 <circle cx="50" cy="50" r="34" fill="none" stroke="${stroke}" stroke-width="${sw * 0.7}" stroke-dasharray="2 4" opacity="0.6"/>`;
-        [[50, 16], [84, 50], [50, 84], [16, 50]].forEach(([x, y]) => {
-          s += `<circle cx="${x}" cy="${y}" r="2.6" fill="${stroke}"/>`;
-        });
-        s += `</g>`;
-        return s;
+        const dots = [0, 90, 180, 270].map(d => {
+          const p = pol(36, d); return _pt(p.x, p.y, pt, stroke);
+        }).join("");
+        return `${_ring(18, P, stroke)}<g class="g-mob">${_ring(36, C, stroke)}${dots}</g>`;
       }
-      case "GRO": return `
-        <path d="M 50 22 L 76 68 L 24 68 Z" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
-        <line x1="16" y1="78" x2="84" y2="78" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>
-        <line x1="28" y1="85" x2="72" y2="85" stroke="${stroke}" stroke-width="${sw * 0.7}" stroke-linecap="round" opacity="0.5"/>`;
-      case "BAL": return `
-        <line x1="50" y1="48" x2="50" y2="62" stroke="${stroke}" stroke-width="${sw * 0.8}"/>
-        <path d="M 50 62 L 38 80 L 62 80 Z" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
-        <g class="bal-beam">
-          <line x1="20" y1="48" x2="80" y2="48" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>
-          <circle cx="20" cy="48" r="6" fill="none" stroke="${stroke}" stroke-width="${sw}"/>
-          <circle cx="80" cy="48" r="6" fill="none" stroke="${stroke}" stroke-width="${sw}"/>
-        </g>`;
-      case "END": return `
-        <circle cx="50" cy="50" r="30" fill="none" stroke="${stroke}" stroke-width="${sw}" opacity="0.5"/>
-        <circle class="end-runner" cx="50" cy="20" r="3.2" fill="${stroke}"/>`;
-      case "POW": return `
-        <path d="M 50 80 L 50 70 L 35 63 L 65 51 L 35 39 L 65 27 L 50 20"
-          fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>
-        <line x1="28" y1="86" x2="72" y2="86" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" opacity="0.5"/>`;
+
+      // ENDURANCE — a single point sustained on a continuous track
+      case "END": {
+        const p = pol(34, 0);
+        return `${_ring(34, C, stroke)}${_pt(50, 50, pt * 0.85, stroke)}<g class="g-end">${_pt(p.x, p.y, pt, stroke)}</g>`;
+      }
+
+      // POWER — four rays burst outward from a stored centre
+      case "POW": {
+        const rays = [45, 135, 225, 315].map(d => {
+          const a = pol(13, d), b = pol(34, d);
+          return _seg(a.x, a.y, b.x, b.y, P, stroke);
+        }).join("");
+        return `${_pt(50, 50, pt * 1.2, stroke)}<g class="g-pow">${rays}</g>`;
+      }
+
+      // AWARENESS — a reticle converging on a single focal point
       case "AWA": {
-        let s = `<circle cx="50" cy="50" r="30" fill="none" stroke="${stroke}" stroke-width="${sw * 0.7}" opacity="0.45"/><g class="awa-iris">`;
-        for (let i = 0; i < 6; i++) {
-          const a = (i * Math.PI) / 3;
-          const x1 = 50 + Math.cos(a) * 10, y1 = 50 + Math.sin(a) * 10;
-          const x2 = 50 + Math.cos(a) * 23, y2 = 50 + Math.sin(a) * 23;
-          s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
-                 stroke="${stroke}" stroke-width="${sw * 1.4}" stroke-linecap="round"/>`;
-        }
-        s += `</g><circle class="awa-pupil" cx="50" cy="50" r="3" fill="${stroke}"/>`;
-        return s;
+        const ticks = [0, 90, 180, 270].map(d => {
+          const a = pol(34, d), b = pol(24, d);
+          return _seg(a.x, a.y, b.x, b.y, P, stroke);
+        }).join("");
+        return `${_ring(38, C, stroke)}<g class="g-awa">${ticks}</g>${_pt(50, 50, pt * 1.1, stroke, "awa-core")}`;
       }
-      case "REC": return `
-        <circle class="rec-ring" cx="50" cy="50" r="7" fill="none" stroke="${stroke}" stroke-width="${sw}"/>
-        <circle class="rec-ring" cx="50" cy="50" r="7" fill="none" stroke="${stroke}" stroke-width="${sw}"/>
-        <circle class="rec-ring" cx="50" cy="50" r="7" fill="none" stroke="${stroke}" stroke-width="${sw}"/>
-        <circle cx="50" cy="50" r="2.4" fill="${stroke}"/>`;
-      case "COL": return `
-        <circle cx="50" cy="50" r="32" fill="none" stroke="${stroke}" stroke-width="${sw * 0.6}" stroke-dasharray="1 5" opacity="0.4"/>
-        ${[[50, 28], [31, 40], [69, 40], [38, 64], [62, 64]].map(([x, y]) =>
-          `<circle class="col-dot" cx="${x}" cy="${y}" r="4" fill="${stroke}"/>`).join("")}`;
+
+      // RECOVERY — arcs disperse upward and outward from the source
+      case "REC": return `${_pt(50, 58, pt, stroke)}<g class="g-rec">
+          ${_arc(16, -34, 34, P, stroke, 50, 58, "rec-arc")}${_arc(26, -40, 40, P, stroke, 50, 58, "rec-arc")}${_arc(36, -46, 46, C, stroke, 50, 58, "rec-arc")}
+        </g>`;
+
+      // COLLECTIVE — equal members on a shared ring, pulsing in unison
+      case "COL": {
+        const dots = [0, 60, 120, 180, 240, 300].map(d => {
+          const p = pol(32, d); return _pt(p.x, p.y, pt, stroke, "col-dot");
+        }).join("");
+        return `${_ring(32, C, stroke)}<g class="g-col">${dots}</g>`;
+      }
+
+      // RITUAL — eight equal spokes radiating, turning slowly
+      case "RIT": {
+        const spokes = [];
+        for (let i = 0; i < 8; i++) {
+          const a = pol(13, i * 45), b = pol(36, i * 45);
+          spokes.push(_seg(a.x, a.y, b.x, b.y, P, stroke));
+        }
+        return `${_ring(6, P, stroke)}<g class="g-rit">${spokes.join("")}</g>`;
+      }
+
       default: return "";
     }
   }
@@ -123,16 +164,19 @@
   function compound(primary, secondary, {
     size = 120, stroke = "currentColor", accent = stroke, seal = true, sw = 1.4,
   } = {}) {
-    const sws = Math.max(0.7, sw * 0.5);   // seal ring scales with sw for small sizes
+    const C = Math.max(0.7, sw * 0.5);     // construction weight (seal frame)
+    // Double-rule seal — a struck collection mark, no decoration.
     const sealRing = seal ? `
-      <circle cx="60" cy="60" r="56" fill="none" stroke="${stroke}" stroke-width="${sws}" opacity="0.55"/>
-      <circle cx="60" cy="60" r="51" fill="none" stroke="${stroke}" stroke-width="${sws * 0.7}" stroke-dasharray="1 3" opacity="0.4"/>` : "";
-    // primary scaled 0.78, centered in 120 box
+      <circle cx="60" cy="60" r="56" fill="none" stroke="${stroke}" stroke-width="${C}"/>
+      <circle cx="60" cy="60" r="52.5" fill="none" stroke="${stroke}" stroke-width="${C}"/>` : "";
+    // Primary field, scaled 0.78 and centred in the 120 box.
     const prim = `<g transform="translate(60 60) scale(0.78) translate(-50 -50)">${primitiveSVG(primary, { stroke, sw })}</g>`;
-    // module port at 4-5 o'clock
+    // Secondary action, docked in a module port at ~4 o'clock. Its stroke is
+    // pre-scaled (×3 then ×0.26 ≈ ×0.78) so it reads at the same weight as the
+    // primary — no accidental hierarchy between field and module.
     const port = secondary ? `
-      <circle cx="98" cy="94" r="17" fill="var(--paper, #ebe3d0)" stroke="${accent}" stroke-width="${Math.max(0.9, sw * 0.65)}"/>
-      <g transform="translate(98 94) scale(0.26) translate(-50 -50)">${primitiveSVG(secondary, { stroke: accent, sw: sw * 2.4 })}</g>` : "";
+      <circle cx="98" cy="94" r="17" fill="var(--paper, #ebe3d0)" stroke="${accent}" stroke-width="${C}"/>
+      <g transform="translate(98 94) scale(0.26) translate(-50 -50)">${primitiveSVG(secondary, { stroke: accent, sw: sw * 3 })}</g>` : "";
     return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" overflow="visible">${sealRing}${prim}${port}</svg>`;
   }
 
