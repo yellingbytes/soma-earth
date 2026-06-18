@@ -186,11 +186,27 @@
   }
   .cat-row:hover { background: var(--mineral); }
   .cat-id { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; color: var(--bronze); }
-  .cat-glyph { color: var(--ink-2); display: flex; align-items: center; }
+  /* the seal illuminates on hover — currentColor warms from ink to bronze */
+  .cat-glyph { color: var(--ink-2); display: flex; align-items: center; transition: color .4s ease; }
+  .cat-row:hover .cat-glyph { color: var(--bronze); }
   .cat-name { font-family: var(--serif); font-size: 22px; letter-spacing: -0.01em; }
   .cat-region, .cat-mech { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+  /* mechanism: the words give way to the element marks that compose the seal */
+  .cat-mech { position: relative; }
+  .cat-mech-text { transition: opacity .35s ease; }
+  .cat-dims {
+    position: absolute; inset: 0; display: flex; align-items: center; gap: 12px;
+    color: var(--bronze); opacity: 0; transform: translateX(-5px);
+    transition: opacity .4s ease, transform .4s ease; pointer-events: none;
+  }
+  .cat-dims svg { display: block; }
+  .cat-row:hover .cat-mech-text { opacity: 0; }
+  .cat-row:hover .cat-dims { opacity: 0.92; transform: translateX(0); }
   .cat-arrow { font-family: var(--mono); color: var(--ink-3); text-align: right; transition: transform .25s, color .25s; }
   .cat-row:hover .cat-arrow { transform: translateX(4px); color: var(--bronze); }
+  @media (prefers-reduced-motion: reduce) {
+    .cat-glyph, .cat-mech-text, .cat-dims { transition: none; }
+  }
   .cat-cta { margin-top: 7vh; display: flex; justify-content: center; }
 
   /* ------- footer ------- */
@@ -433,7 +449,10 @@
       <span class="cat-glyph">${GC.compound(e.primary, e.secondary, { size: 56, accent: "#8a6a3a", sw: 2.6 })}</span>
       <span class="cat-name">${e.name}</span>
       <span class="cat-region">${e.region}</span>
-      <span class="cat-mech">${e.mechanism}</span>
+      <span class="cat-mech">
+        <span class="cat-mech-text">${e.mechanism}</span>
+        <span class="cat-dims" aria-hidden="true">${GC.primitive(e.primary, { size: 22, sw: 2.4 })}${GC.primitive(e.secondary, { size: 22, sw: 2.4 })}</span>
+      </span>
       <span class="cat-arrow">→</span>
     </a>`).join("");
 
@@ -450,51 +469,67 @@
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const F = "#heroField";
 
-      /* ---------- twelve elements, twelve motion personalities ---------- */
-      gsap.to(`${F} [data-el="BRE"] svg`, { scale: 1.08, duration: 3.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      /* ---------- motion drawn from each seal's own geometry ----------
+         museum-grade: slow, intentional, no bounce, no UI gimmickry.
+         Each behaviour is the literal action the glyph describes.        */
 
-      gsap.to(`${F} [data-el="RHY"] svg line`, {
-        scaleY: 1.45, duration: 0.7, ease: "sine.inOut", yoyo: true, repeat: -1,
-        stagger: { each: 0.12, repeat: -1 },
-      });
+      // BREATH — the concentric rings expand and contract
+      gsap.to(`${F} [data-el="BRE"] .g-bre`, {
+        scale: 1.07, duration: 5.5, ease: "sine.inOut", yoyo: true, repeat: -1, svgOrigin: "50 50" });
 
-      gsap.to(`${F} [data-el="BAL"] .bal-beam`, {
-        rotation: 5, duration: 3, ease: "sine.inOut", yoyo: true, repeat: -1, svgOrigin: "50 48",
-      });
+      // RHYTHM — equal ticks pulse along the line, one after another
+      gsap.to(`${F} [data-el="RHY"] .r-tick`, {
+        scaleY: 1.5, duration: 1.1, ease: "sine.inOut", yoyo: true, repeat: -1,
+        transformOrigin: "50% 50%", stagger: { each: 0.22, repeat: -1, yoyo: true } });
 
-      gsap.timeline({ repeat: -1, repeatDelay: 3 })
-        .to(`${F} [data-el="GRO"] svg`, { y: 4, duration: 0.5, ease: "power2.in" })
-        .to(`${F} [data-el="GRO"] svg`, { y: 0, duration: 1.3, ease: "power3.out" });
+      // BALANCE — the beam oscillates about its centre
+      gsap.to(`${F} [data-el="BAL"] .g-bal`, {
+        rotation: 6, duration: 4.2, ease: "sine.inOut", yoyo: true, repeat: -1, svgOrigin: "50 50" });
 
-      gsap.set(`${F} [data-el="FLO"] .flo-line`, { strokeDasharray: "6 4" });
-      gsap.to(`${F} [data-el="FLO"] .flo-line`, { strokeDashoffset: -40, duration: 2.2, ease: "none", repeat: -1 });
+      // GROUNDING — the plumb bob settles downward and comes to rest
+      gsap.timeline({ repeat: -1, repeatDelay: 2.4 })
+        .to(`${F} [data-el="GRO"] .g-gro`, { y: 4, duration: 1.4, ease: "power1.in" })
+        .to(`${F} [data-el="GRO"] .g-gro`, { y: 0, duration: 2.0, ease: "power2.out" });
 
-      gsap.to(`${F} [data-el="MOB"] .mob-orbit`, {
-        rotation: "+=90", duration: 0.5, ease: "power2.inOut", repeat: -1, repeatDelay: 1.1, svgOrigin: "50 50",
-      });
+      // FLOW — a wave travels continuously along the curve
+      gsap.set(`${F} [data-el="FLO"] .flo-line`, { strokeDasharray: "9 7" });
+      gsap.to(`${F} [data-el="FLO"] .flo-line`, { strokeDashoffset: -32, duration: 4, ease: "none", repeat: -1 });
 
-      gsap.to(`${F} [data-el="END"] .end-runner`, {
-        rotation: 360, duration: 3.2, ease: "none", repeat: -1, svgOrigin: "50 50",
-      });
+      // MOBILITY — the articulated points orbit the core
+      gsap.to(`${F} [data-el="MOB"] .g-mob`, {
+        rotation: 360, duration: 13, ease: "none", repeat: -1, svgOrigin: "50 50" });
 
-      gsap.timeline({ repeat: -1, repeatDelay: 1.6 })
-        .to(`${F} [data-el="POW"] svg`, { scaleY: 0.82, transformOrigin: "50% 90%", duration: 1.5, ease: "power1.in" })
-        .to(`${F} [data-el="POW"] svg`, { scaleY: 1.1, duration: 0.18, ease: "power4.out" })
-        .to(`${F} [data-el="POW"] svg`, { scaleY: 1, duration: 0.5, ease: "power2.out" });
+      // ENDURANCE — a single point sustained on its track
+      gsap.to(`${F} [data-el="END"] .g-end`, {
+        rotation: 360, duration: 18, ease: "none", repeat: -1, svgOrigin: "50 50" });
 
-      gsap.to(`${F} [data-el="AWA"] .awa-iris`, { scale: 0.72, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: -1, svgOrigin: "50 50" });
-      gsap.to(`${F} [data-el="AWA"] .awa-pupil`, { opacity: 0.4, duration: 2.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      // POWER — energy stored at the centre, then released outward
+      gsap.timeline({ repeat: -1, repeatDelay: 1.8 })
+        .fromTo(`${F} [data-el="POW"] .g-pow`,
+          { scale: 0.55 }, { scale: 0.55, duration: 2.2, ease: "none", svgOrigin: "50 50" })
+        .to(`${F} [data-el="POW"] .g-pow`, { scale: 1.06, duration: 0.5, ease: "power3.out", svgOrigin: "50 50" })
+        .to(`${F} [data-el="POW"] .g-pow`, { scale: 1, duration: 0.7, ease: "power2.out", svgOrigin: "50 50" });
 
-      gsap.fromTo(`${F} [data-el="REC"] .rec-ring`,
-        { scale: 1, opacity: 0.85 },
-        { scale: 3.2, opacity: 0, duration: 2.2, ease: "power1.out", repeat: -1, stagger: { each: 0.7, repeat: -1 }, svgOrigin: "50 50" }
-      );
+      // AWARENESS — the reticle converges on its focal point
+      gsap.to(`${F} [data-el="AWA"] .g-awa`, {
+        scale: 0.82, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1, svgOrigin: "50 50" });
+      gsap.to(`${F} [data-el="AWA"] .awa-core`, {
+        scale: 1.4, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1, svgOrigin: "50 50" });
 
+      // RECOVERY — arcs disperse outward from the source and fade
+      gsap.fromTo(`${F} [data-el="REC"] .rec-arc`,
+        { scale: 0.55, opacity: 0.9 },
+        { scale: 1.25, opacity: 0, duration: 3, ease: "power1.out", repeat: -1,
+          stagger: { each: 1.0, repeat: -1 }, svgOrigin: "50 58" });
+
+      // COLLECTIVE — every member pulses in unison
       gsap.to(`${F} [data-el="COL"] .col-dot`, {
-        scale: 1.6, opacity: 0.5, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: -1, repeatDelay: 1.0,
-      });
+        scale: 1.5, duration: 1.6, ease: "sine.inOut", yoyo: true, repeat: -1, repeatDelay: 1.2,
+        transformOrigin: "50% 50%" });
 
-      gsap.to(`${F} [data-el="RIT"] svg`, { rotation: 360, duration: 70, ease: "none", repeat: -1 });
+      // RITUAL — the radial seal turns, slow as a calendar
+      gsap.to(`${F} [data-el="RIT"] .g-rit`, {
+        rotation: 360, duration: 90, ease: "none", repeat: -1, svgOrigin: "50 50" });
 
       /* ---------- elements combine: wellness practices emerge ---------- */
       const PRACTICES = [

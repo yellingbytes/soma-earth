@@ -62,13 +62,14 @@ html, body { height: 100%; overflow: hidden; background: #e4dbc8;
   font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase;
   color: rgba(28,24,19,0.55);
 }
-.leg-row { display: flex; align-items: center; gap: 9px; }
-.leg-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.leg-row { display: flex; align-items: center; gap: 10px; }
+.leg-glyph { width: 17px; height: 17px; flex-shrink: 0; display: flex; color: #1c1813; }
+.leg-glyph svg { display: block; }
 
-/* ── marker pin ── */
+/* ── marker pin — an archive seal struck on a paper disc ── */
 .atl-pin { cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.atl-pin svg { overflow: visible; transition: transform .2s ease; }
-.atl-pin:hover svg { transform: scale(1.5); }
+.atl-pin svg { overflow: visible; color: #1c1813; transition: transform .22s ease, color .22s ease; }
+.atl-pin:hover svg { transform: scale(1.34); color: #8a6a3a; }
 
 /* ── tooltip ── */
 .leaflet-tooltip.atl-tt {
@@ -82,9 +83,13 @@ html, body { height: 100%; overflow: hidden; background: #e4dbc8;
 }
 .atl-tip-cat {
   font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase;
-  margin-bottom: 5px; display: flex; align-items: center; gap: 6px;
+  margin-bottom: 5px; display: flex; align-items: center; gap: 7px;
+  color: #c2a16a;
 }
-.atl-tip-glyph { font-size: 14px; }
+.atl-tip-glyph { width: 15px; height: 15px; display: flex; }
+.atl-tip-glyph svg { display: block; }
+.atl-card-id .card-seal { width: 16px; height: 16px; display: inline-flex; color: #8a6a3a; }
+.atl-card-id .card-seal svg { display: block; }
 .atl-tip-name {
   font-family: "Source Serif 4", serif; font-size: 18px; font-weight: 380;
   letter-spacing: -0.01em; color: #f0e8d4; display: block; margin-bottom: 4px;
@@ -101,7 +106,7 @@ html, body { height: 100%; overflow: hidden; background: #e4dbc8;
 .leaflet-popup-close-button { display: none; }
 .atl-card { width: 300px; }
 .atl-card-top {
-  height: 4px;
+  height: 3px; background: #8a6a3a;
 }
 .atl-card-body { padding: 20px 22px 18px; }
 .atl-card-id {
@@ -161,8 +166,10 @@ html, body { height: 100%; overflow: hidden; background: #e4dbc8;
 
 <div class="map-hint">◌ Click any mark to enter practice</div>
 
+<script src="glyph-core.js"></script>
 <script>
 (function () {
+const GC = window.GlyphCore;
 
 const EXERCISES = [
   { id:"BRE-01", name:"Tai Chi",                   region:"China / East Asia",         cls:"Breath · Flow · Balance",         dur:"5–12 min", lat:35,   lon:104,  query:"tai chi beginner tutorial 5 minutes Yang style basic movement",         fam:"BRE" },
@@ -189,17 +196,21 @@ const EXERCISES = [
   { id:"GRO-03", name:"Aboriginal Ground Dance",   region:"Indigenous Australia",      cls:"Grounding · Ancestral Ritual",    dur:"5–12 min", lat:-25,  lon:134,  query:"aboriginal dance movement explanation australia cultural tutorial",    fam:"GRO" },
 ];
 
+// One archive language: every family resolves to a canonical seal primitive.
+// ANI (animal motion) → MOB, STR (strength) → POW — both non-canon codes folded
+// into the twelve-element vocabulary so the map speaks a single symbol system.
 const FAM = {
-  BRE:{ label:"Breath",        glyph:"◌", color:"#3a5f8a" },
-  RHY:{ label:"Rhythm",        glyph:"⌇", color:"#7a6030" },
-  MOB:{ label:"Mobility",      glyph:"◎", color:"#8a7030" },
-  ANI:{ label:"Animal Motion", glyph:"◈", color:"#7a4a72" },
-  RIT:{ label:"Ritual",        glyph:"✺", color:"#8a3535" },
-  FLO:{ label:"Flow",          glyph:"～", color:"#3a7a6a" },
-  GRO:{ label:"Grounding",     glyph:"▲", color:"#6a5a28" },
-  STR:{ label:"Strength",      glyph:"║", color:"#7a4428" },
-  COL:{ label:"Collective",    glyph:"◉", color:"#3a5a6a" },
+  BRE:{ label:"Breath",        prim:"BRE" },
+  RHY:{ label:"Rhythm",        prim:"RHY" },
+  MOB:{ label:"Mobility",      prim:"MOB" },
+  ANI:{ label:"Animal Motion", prim:"MOB" },
+  RIT:{ label:"Ritual",        prim:"RIT" },
+  FLO:{ label:"Flow",          prim:"FLO" },
+  GRO:{ label:"Grounding",     prim:"GRO" },
+  STR:{ label:"Strength",      prim:"POW" },
+  COL:{ label:"Collective",    prim:"COL" },
 };
+const INK = "#1c1813";
 
 const YT_API_KEY = '';
 
@@ -237,25 +248,24 @@ L.control.zoom({ position:'bottomright' }).addTo(map);
 /* ── markers ── */
 EXERCISES.forEach(ex => {
   const f = FAM[ex.fam] || FAM.BRE;
-  const c = f.color;
 
   const icon = L.divIcon({
     className: '',
     html: `<div class="atl-pin">
-      <svg viewBox="0 0 36 36" width="36" height="36" overflow="visible">
-        <circle cx="18" cy="18" r="13" fill="rgba(255,255,255,0.18)" stroke="${c}" stroke-width="2" opacity="0.9"/>
-        <circle cx="18" cy="18" r="5" fill="${c}"/>
+      <svg viewBox="0 0 100 100" width="34" height="34" overflow="visible">
+        <circle cx="50" cy="50" r="46" fill="rgba(235,227,208,0.92)" stroke="currentColor" stroke-width="2" stroke-opacity="0.34"/>
+        ${GC.primitiveSVG(f.prim, { stroke: "currentColor", sw: 3 })}
       </svg>
     </div>`,
-    iconSize:[36,36], iconAnchor:[18,18], tooltipAnchor:[0,-20],
+    iconSize:[34,34], iconAnchor:[17,17], tooltipAnchor:[0,-19],
   });
 
   const marker = L.marker([ex.lat, ex.lon], { icon }).addTo(map);
 
   marker.bindTooltip(`
     <div class="atl-tip">
-      <div class="atl-tip-cat" style="color:${c};">
-        <span class="atl-tip-glyph">${f.glyph}</span>
+      <div class="atl-tip-cat">
+        <span class="atl-tip-glyph">${GC.primitive(f.prim, { size: 15, sw: 3 })}</span>
         <span>${ex.id} · ${f.label}</span>
       </div>
       <span class="atl-tip-name">${ex.name}</span>
@@ -268,9 +278,9 @@ EXERCISES.forEach(ex => {
     const div = document.createElement('div');
     div.className = 'atl-card';
     div.innerHTML = `
-      <div class="atl-card-top" style="background:${c};"></div>
+      <div class="atl-card-top"></div>
       <div class="atl-card-body">
-        <div class="atl-card-id"><span style="color:${c};">${f.glyph}</span> ${ex.id}</div>
+        <div class="atl-card-id"><span class="card-seal">${GC.primitive(f.prim, { size: 16, sw: 3 })}</span> ${ex.id}</div>
         <div class="atl-card-name">${ex.name}</div>
         <div class="atl-card-region">${ex.region}</div>
         <div class="atl-card-mech">${ex.cls}</div>
@@ -289,17 +299,14 @@ EXERCISES.forEach(ex => {
   });
 });
 
-/* ── legend ── */
-const usedFams = [...new Set(EXERCISES.map(e => e.fam))];
+/* ── legend — a key to the seals present, one row per distinct mark ── */
+const usedPrims = [...new Set(EXERCISES.map(e => (FAM[e.fam] || FAM.BRE).prim))];
 const leg = document.createElement('div');
 leg.className = 'map-legend';
-leg.innerHTML = usedFams.map(k => {
-  const f = FAM[k];
-  return `<div class="leg-row">
-    <span class="leg-dot" style="background:${f.color};"></span>
-    <span>${f.label}</span>
-  </div>`;
-}).join('');
+leg.innerHTML = usedPrims.map(pr => `<div class="leg-row">
+    <span class="leg-glyph">${GC.primitive(pr, { size: 16, stroke: INK, sw: 3 })}</span>
+    <span>${GC.PRIM_META[pr].label}</span>
+  </div>`).join('');
 document.body.appendChild(leg);
 
 })();
